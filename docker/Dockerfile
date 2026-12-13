@@ -14,11 +14,9 @@ COPY src/ ./src/
 ARG PROJECT_PATH
 ARG ASSEMBLY_NAME
 
-RUN --mount=type=cache,target=/root/.nuget/packages \
-    dotnet publish "${PROJECT_PATH}" \
+RUN dotnet publish "${PROJECT_PATH}" \
     -c Release \
     -o /app/publish \
-    --disable-parallel \
     /p:UseAppHost=false
 
 RUN printf '#!/bin/sh\nexec dotnet %s.dll "$@"\n' "${ASSEMBLY_NAME}" > /app/publish/entrypoint.sh \
