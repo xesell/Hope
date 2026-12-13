@@ -1,0 +1,17 @@
+**/.git
+**/.vs
+**/.vscode
+**/.idea
+**/.cursor
+**/bin
+**/obj
+**/*.user
+**/.env
+**/.env.*
+!**/.env.example
+**/secrets
+**/uploads
+референцы
+mobile
+**/*.md
+!AGENTS.md

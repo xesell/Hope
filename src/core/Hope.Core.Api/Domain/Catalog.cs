@@ -1,0 +1,227 @@
+namespace Hope.Core.Api.Domain;
+
+public enum PetSpecies
+{
+    Cat,
+    Dog,
+    Other
+}
+
+public enum PetSex
+{
+    Male,
+    Female,
+    Unknown
+}
+
+public enum PetSize
+{
+    Small,
+    Medium,
+    Large
+}
+
+public enum PetAgeGroup
+{
+    Baby,
+    Young,
+    Adult,
+    Senior
+}
+
+public enum PetStatus
+{
+    LookingForHome,
+    Reserved,
+    FoundHome
+}
+
+public enum Compatibility
+{
+    Unknown,
+    Yes,
+    No
+}
+
+public static class AgeGroups
+{
+    public const int YoungFromMonths = 6;
+    public const int AdultFromMonths = 24;
+    public const int SeniorFromMonths = 84;
+
+    public static PetAgeGroup FromMonths(int months)
+    {
+        if (months < YoungFromMonths)
+        {
+            return PetAgeGroup.Baby;
+        }
+
+        if (months < AdultFromMonths)
+        {
+            return PetAgeGroup.Young;
+        }
+
+        if (months < SeniorFromMonths)
+        {
+            return PetAgeGroup.Adult;
+        }
+
+        return PetAgeGroup.Senior;
+    }
+
+    public static string Label(PetAgeGroup group) => group switch
+    {
+        PetAgeGroup.Baby => "до 6 месяцев",
+        PetAgeGroup.Young => "от 6 месяцев до 2 лет",
+        PetAgeGroup.Adult => "от 2 до 7 лет",
+        _ => "старше 7 лет"
+    };
+}
+
+public static class CatalogText
+{
+    public static string SpeciesLabel(PetSpecies species) => species switch
+    {
+        PetSpecies.Cat => "кошка",
+        PetSpecies.Dog => "собака",
+        _ => "другое"
+    };
+
+    public static string SexLabel(PetSex sex) => sex switch
+    {
+        PetSex.Male => "мальчик",
+        PetSex.Female => "девочка",
+        _ => "не указан"
+    };
+
+    public static string SizeLabel(PetSize size) => size switch
+    {
+        PetSize.Small => "маленький",
+        PetSize.Medium => "средний",
+        _ => "крупный"
+    };
+
+    public static string StatusLabel(PetStatus status) => status switch
+    {
+        PetStatus.LookingForHome => "ищет дом",
+        PetStatus.Reserved => "забронирован",
+        _ => "нашёл дом"
+    };
+
+    public static string CompatibilityLabel(Compatibility value) => value switch
+    {
+        Compatibility.Yes => "да",
+        Compatibility.No => "нет",
+        _ => "не указано"
+    };
+
+    public static bool TrySpecies(string? text, out PetSpecies species) =>
+        Try(text, MapSpecies, out species);
+
+    public static bool TrySex(string? text, out PetSex sex) =>
+        Try(text, MapSex, out sex);
+
+    public static bool TrySize(string? text, out PetSize size) =>
+        Try(text, MapSize, out size);
+
+    public static bool TryAgeGroup(string? text, out PetAgeGroup group) =>
+        Try(text, MapAgeGroup, out group);
+
+    public static bool TryStatus(string? text, out PetStatus status) =>
+        Try(text, MapStatus, out status);
+
+    public static bool TryCompatibility(string? text, out Compatibility value)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            value = Compatibility.Unknown;
+            return true;
+        }
+
+        return Try(text, MapCompatibility, out value);
+    }
+
+    public static string AdoptionMessage(string petName) =>
+        $"Здравствуйте! Хочу забрать питомца: {petName.Trim()}.";
+
+    public static string? WhatsAppUrl(string? phone, string message)
+    {
+        var digits = new string((phone ?? string.Empty).Where(char.IsDigit).ToArray());
+        if (digits.Length == 0)
+        {
+            return null;
+        }
+
+        return $"https://wa.me/{digits}?text={Uri.EscapeDataString(message)}";
+    }
+
+    private static bool Try<T>(string? text, Func<string, T?> map, out T value) where T : struct
+    {
+        value = default;
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            return false;
+        }
+
+        var parsed = map(Key(text));
+        if (parsed is null)
+        {
+            return false;
+        }
+
+        value = parsed.Value;
+        return true;
+    }
+
+    private static string Key(string value) =>
+        value.Trim().ToLowerInvariant().Replace(" ", "").Replace("-", "").Replace('ё', 'е');
+
+    private static PetSpecies? MapSpecies(string key) => key switch
+    {
+        "cat" or "кошка" or "кот" => PetSpecies.Cat,
+        "dog" or "собака" or "пес" => PetSpecies.Dog,
+        "other" or "другое" => PetSpecies.Other,
+        _ => null
+    };
+
+    private static PetSex? MapSex(string key) => key switch
+    {
+        "male" or "мальчик" or "самец" => PetSex.Male,
+        "female" or "девочка" or "самка" => PetSex.Female,
+        "unknown" or "неуказан" or "неизвестно" => PetSex.Unknown,
+        _ => null
+    };
+
+    private static PetSize? MapSize(string key) => key switch
+    {
+        "small" or "маленький" or "мелкий" => PetSize.Small,
+        "medium" or "средний" => PetSize.Medium,
+        "large" or "крупный" or "большой" => PetSize.Large,
+        _ => null
+    };
+
+    private static PetAgeGroup? MapAgeGroup(string key) => key switch
+    {
+        "baby" or "малыш" or "до6месяцев" => PetAgeGroup.Baby,
+        "young" or "молодой" or "от6месяцевдо2лет" => PetAgeGroup.Young,
+        "adult" or "взрослый" or "от2до7лет" => PetAgeGroup.Adult,
+        "senior" or "пожилой" or "старше7лет" => PetAgeGroup.Senior,
+        _ => null
+    };
+
+    private static PetStatus? MapStatus(string key) => key switch
+    {
+        "lookingforhome" or "ищетдом" => PetStatus.LookingForHome,
+        "reserved" or "забронирован" => PetStatus.Reserved,
+        "foundhome" or "нашелдом" => PetStatus.FoundHome,
+        _ => null
+    };
+
+    private static Compatibility? MapCompatibility(string key) => key switch
+    {
+        "yes" or "да" or "true" => Compatibility.Yes,
+        "no" or "нет" or "false" => Compatibility.No,
+        "unknown" or "неуказано" => Compatibility.Unknown,
+        _ => null
+    };
+}

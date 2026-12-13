@@ -1,0 +1,120 @@
+# Hope: postgres, seq, auth, core, photos.
+# From the repository root:
+#   docker compose -f docker/docker-compose.yml --env-file docker/.env up -d --build
+
+name: hope
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-hope}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - hope_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  seq:
+    image: datalust/seq:2024.3
+    environment:
+      ACCEPT_EULA: "Y"
+    ports:
+      - "127.0.0.1:5341:5341"
+      - "127.0.0.1:8081:80"
+    volumes:
+      - hope_seq_data:/data
+    restart: unless-stopped
+
+  auth:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT_PATH: src/auth/Hope.Auth.Api/Hope.Auth.Api.csproj
+        ASSEMBLY_NAME: Hope.Auth.Api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-hope};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}
+      Jwt__Issuer: ${JWT_ISSUER:-hope-auth}
+      Jwt__Audience: ${JWT_AUDIENCE:-hope}
+      Jwt__SecretKey: ${JWT_SECRET_KEY:?set JWT_SECRET_KEY}
+      Jwt__AccessTokenMinutes: 15
+      Admin__Login: ${ADMIN_LOGIN:-admin}
+      Admin__Password: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+      Seq__ServerUrl: http://seq:5341
+      Seq__ApiKey: ${SEQ_API_KEY:-}
+    ports:
+      - "5021:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seq:
+        condition: service_started
+    restart: unless-stopped
+
+  core:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT_PATH: src/core/Hope.Core.Api/Hope.Core.Api.csproj
+        ASSEMBLY_NAME: Hope.Core.Api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-hope};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}
+      Jwt__Issuer: ${JWT_ISSUER:-hope-auth}
+      Jwt__Audience: ${JWT_AUDIENCE:-hope}
+      Jwt__SecretKey: ${JWT_SECRET_KEY:?set JWT_SECRET_KEY}
+      Seq__ServerUrl: http://seq:5341
+      Seq__ApiKey: ${SEQ_API_KEY:-}
+    ports:
+      - "5022:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seq:
+        condition: service_started
+    restart: unless-stopped
+
+  photos:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT_PATH: src/photos/Hope.Photos.Api/Hope.Photos.Api.csproj
+        ASSEMBLY_NAME: Hope.Photos.Api
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-hope};Username=${POSTGRES_USER:-postgres};Password=${POSTGRES_PASSWORD}
+      Jwt__Issuer: ${JWT_ISSUER:-hope-auth}
+      Jwt__Audience: ${JWT_AUDIENCE:-hope}
+      Jwt__SecretKey: ${JWT_SECRET_KEY:?set JWT_SECRET_KEY}
+      Seq__ServerUrl: http://seq:5341
+      Seq__ApiKey: ${SEQ_API_KEY:-}
+      S3__ServiceUrl: ${S3_SERVICE_URL:-}
+      S3__Bucket: ${S3_BUCKET:-}
+      S3__AccessKey: ${S3_ACCESS_KEY:-}
+      S3__SecretKey: ${S3_SECRET_KEY:-}
+      S3__Region: ${S3_REGION:-us-east-1}
+      S3__ForcePathStyle: ${S3_FORCE_PATH_STYLE:-true}
+    ports:
+      - "5023:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      seq:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  hope_pg_data:
+  hope_seq_data:

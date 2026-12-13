@@ -1,0 +1,95 @@
+## Build
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+[Ll]og/
+[Ll]ogs/
+artifacts/
+publish/
+
+## NuGet
+*.nupkg
+*.snupkg
+**/packages/*
+!**/packages/build/
+project.lock.json
+project.fragment.lock.json
+
+## .NET
+*.swp
+*.userprefs
+*.DotSettings.user
+*.rsuser
+*.sln.docstates
+
+## Test & coverage
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+*.trx
+*.coverage
+*.coveragexml
+coverage*.json
+coverage*.xml
+TestResults/
+
+## IDE — Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.iml
+
+## IDE — JetBrains Rider
+.idea/
+*.iml
+
+## IDE — VS Code / Cursor
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+
+## OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+._*
+
+## Secrets & local config
+.env
+.env.*
+!.env.example
+!docker/.env.production.example
+# Google Play review credentials sidecar (agent-generated; never commit)
+secrets/
+appsettings.*.local.json
+**/secrets.json
+**/appsettings.Production.json
+
+## Local marketing assets (not for repo)
+маркетинг/
+marketing/
+
+## EF Core — migrations stay in repo
+# Do not ignore **/Migrations/
+
+## Local dev uploads (Masters profile photos)
+uploads/
+**/uploads/
+
+## Logs & temp
+*.log
+*.tmp
+*.temp
+~$*
+
+## Docker (local overrides only)
+docker-compose.override.yml
+docker-compose.*.local.yml
+docker/.env
+
+## Local only
+.cursor/
+референцы/
