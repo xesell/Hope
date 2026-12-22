@@ -1,6 +1,7 @@
 @page "/admin"
 @inject AdminSession Session
 @inject NavigationManager Navigation
+@inject IHttpContextAccessor HttpContextAccessor
 
 <PageTitle>Вход — hope.kst</PageTitle>
 
@@ -33,7 +34,8 @@
 
     protected override void OnInitialized()
     {
-        if (Session.IsAuthenticated)
+        var cookie = HttpContextAccessor.HttpContext?.Request.Cookies[AdminSession.CookieName];
+        if (!string.IsNullOrWhiteSpace(cookie) || Session.IsAuthenticated)
         {
             Navigation.NavigateTo("/admin/menu", forceLoad: true);
         }

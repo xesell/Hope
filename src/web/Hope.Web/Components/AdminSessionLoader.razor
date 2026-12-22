@@ -25,7 +25,14 @@
 
     private Task PersistToken()
     {
-        ApplicationState.PersistAsJson("hope-admin-token", Session.Token ?? "");
+        try
+        {
+            ApplicationState.PersistAsJson("hope-admin-token", Session.Token ?? "");
+        }
+        catch (ArgumentException)
+        {
+        }
+
         return Task.CompletedTask;
     }
 
