@@ -10,9 +10,9 @@
         <div class="hope-header__actions">
             <HopeButton Text="Помочь приюту" Href="/help" ShowHeart="true" HeartIconUrl="@HeartIconUrl" />
             <a class="hope-header__admin"
-               href="/admin"
-               aria-label="Вход для администратора"
-               title="Вход для администратора">
+               href="@AdminHref"
+               aria-label="@AdminLabel"
+               title="@AdminLabel">
                 <svg viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="12" cy="8" r="3.2" />
                     <path d="M5.4 19.2c.8-3.2 3.3-5 6.6-5s5.8 1.8 6.6 5" />
@@ -27,6 +27,8 @@
     [Parameter] public bool Light { get; set; }
     [Parameter] public string? PawIconUrl { get; set; }
     [Parameter] public string? HeartIconUrl { get; set; }
+    [Parameter] public string AdminHref { get; set; } = "/admin";
+    [Parameter] public string AdminLabel { get; set; } = "Вход для администратора";
 
     private static readonly NavItem[] Items =
     [

@@ -91,9 +91,16 @@ public sealed class HopeAdminClient(HttpClient http, IOptions<HopeApiOptions> op
         return response.IsSuccessStatusCode || response.StatusCode == System.Net.HttpStatusCode.NotFound;
     }
 
-    public async Task<bool> SetPhotosAsync(Guid petId, IReadOnlyList<Guid> photoIds, CancellationToken cancellationToken = default)
+    public async Task<bool> SetPhotosAsync(
+        Guid petId,
+        IReadOnlyList<Guid> photoIds,
+        Guid? coverPhotoId = null,
+        CancellationToken cancellationToken = default)
     {
-        var payload = photoIds.Select((photoId, index) => new { photoId, sortOrder = index, isCover = index == 0 }).ToList();
+        var cover = coverPhotoId is { } selected && photoIds.Contains(selected)
+            ? selected
+            : photoIds.FirstOrDefault();
+        var payload = photoIds.Select((photoId, index) => new { photoId, sortOrder = index, isCover = photoId == cover }).ToList();
         using var request = Authorized(HttpMethod.Put, $"{Core}/api/v1/admin/pets/{petId}/photos", payload);
         using var response = await http.SendAsync(request, cancellationToken);
         return response.IsSuccessStatusCode;
@@ -190,6 +197,7 @@ public sealed class AdminPetForm
     public string GoodWithCats { get; set; } = "unknown";
     public string GoodWithDogs { get; set; } = "unknown";
     public List<Guid> PhotoIds { get; set; } = [];
+    public Guid? CoverPhotoId { get; set; }
 
     public object ToWrite() => new
     {
@@ -221,7 +229,12 @@ public sealed class AdminPetForm
         otherAnimals = OtherAnimals,
         goodWithCats = GoodWithCats,
         goodWithDogs = GoodWithDogs,
-        photos = PhotoIds.Select((photoId, index) => new { photoId, sortOrder = index, isCover = index == 0 })
+        photos = PhotoIds.Select((photoId, index) => new
+        {
+            photoId,
+            sortOrder = index,
+            isCover = CoverPhotoId == photoId || (CoverPhotoId is null && index == 0)
+        })
     };
 
     public static AdminPetForm FromCard(AdminPetCard card) => new()
@@ -259,7 +272,9 @@ public sealed class AdminPetForm
         OtherAnimals = ValueOrUnknown(card.Compatibility?.OtherAnimals),
         GoodWithCats = ValueOrUnknown(card.Compatibility?.GoodWithCats),
         GoodWithDogs = ValueOrUnknown(card.Compatibility?.GoodWithDogs),
-        PhotoIds = card.Photos.OrderBy(x => x.SortOrder).Select(x => x.PhotoId).ToList()
+        PhotoIds = card.Photos.OrderBy(x => x.SortOrder).Select(x => x.PhotoId).ToList(),
+        CoverPhotoId = card.Photos.FirstOrDefault(x => x.IsCover)?.PhotoId
+            ?? card.Photos.OrderBy(x => x.SortOrder).Select(x => (Guid?)x.PhotoId).FirstOrDefault()
     };
 
     private static string ValueOrUnknown(string? value) =>

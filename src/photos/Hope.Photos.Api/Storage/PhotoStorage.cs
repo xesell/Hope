@@ -39,6 +39,9 @@ public sealed class StoredImage
 
 public static class PetImageEncoder
 {
+    public const int DisplaySize = 1080;
+    public const int ThumbnailSize = 480;
+
     private static readonly string[] Allowed = ["image/jpeg", "image/png", "image/webp"];
 
     public static bool IsAllowed(string? contentType) =>
@@ -47,19 +50,21 @@ public static class PetImageEncoder
     public static async Task<StoredImage> EncodeAsync(Stream source, CancellationToken cancellationToken)
     {
         using var image = await Image.LoadAsync(source, cancellationToken);
+        image.Mutate(operation => operation.AutoOrient());
         return new StoredImage
         {
-            Display = await SaveAsync(image, 1600, 80, cancellationToken),
-            Thumbnail = await SaveAsync(image, 480, 75, cancellationToken)
+            Display = await SaveSquareAsync(image, DisplaySize, 82, cancellationToken),
+            Thumbnail = await SaveSquareAsync(image, ThumbnailSize, 75, cancellationToken)
         };
     }
 
-    private static async Task<byte[]> SaveAsync(Image image, int maxEdge, int quality, CancellationToken cancellationToken)
+    private static async Task<byte[]> SaveSquareAsync(Image image, int size, int quality, CancellationToken cancellationToken)
     {
         using var clone = image.Clone(operation => operation.Resize(new ResizeOptions
         {
-            Mode = ResizeMode.Max,
-            Size = new Size(maxEdge, maxEdge)
+            Mode = ResizeMode.Crop,
+            Size = new Size(size, size),
+            Position = AnchorPositionMode.Center
         }));
         await using var buffer = new MemoryStream();
         await clone.SaveAsJpegAsync(buffer, new JpegEncoder { Quality = quality }, cancellationToken);

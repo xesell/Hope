@@ -423,6 +423,7 @@ public sealed class PhotoRefDto
 {
     public Guid PhotoId { get; set; }
     public int SortOrder { get; set; }
+    public bool IsCover { get; set; }
 }
 
 public sealed class AdoptionDto

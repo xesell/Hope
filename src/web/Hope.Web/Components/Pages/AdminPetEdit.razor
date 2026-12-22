@@ -142,27 +142,42 @@
             <label>
                 Фотографии
                 <InputFile OnChange="Upload" accept="image/jpeg,image/png,image/webp" multiple />
-                <span class="hope-admin-hint">Можно выбрать несколько файлов сразу.</span>
+                <span class="hope-admin-hint">Можно выбрать несколько файлов сразу. Каждое фото обрезается до квадрата 1080×1080.</span>
             </label>
             @if (form.PhotoIds.Count > 0)
             {
-                <div class="hope-admin-photos">
-                    @foreach (var photoId in form.PhotoIds)
-                    {
-                        <div class="hope-admin-photos__card">
-                            <button type="button" class="hope-admin-photos__item" @onclick="() => OpenPhoto(photoId)" aria-label="Открыть фото">
+                var viewingId = ViewingPhotoId;
+                <div class="hope-admin-gallery">
+                    <div class="hope-admin-gallery__stage">
+                        <img src="@($"/media/{viewingId}")" alt="Просмотр фото" />
+                        @if (form.PhotoIds.Count > 1)
+                        {
+                            <button type="button" class="hope-gallery__nav hope-gallery__nav--prev" @onclick="ShowPrevPhoto" aria-label="Предыдущее фото">‹</button>
+                            <button type="button" class="hope-gallery__nav hope-gallery__nav--next" @onclick="ShowNextPhoto" aria-label="Следующее фото">›</button>
+                            <p class="hope-gallery__count">@(ViewingIndex + 1) / @form.PhotoIds.Count</p>
+                        }
+                        @if (form.CoverPhotoId == viewingId)
+                        {
+                            <span class="hope-admin-gallery__cover">Главное фото</span>
+                        }
+                    </div>
+                    <div class="hope-admin-gallery__actions">
+                        <button type="button" class="hope-btn hope-btn--ghost" @onclick="() => MakeCover(viewingId)" disabled="@(form.CoverPhotoId == viewingId)">
+                            @(form.CoverPhotoId == viewingId ? "Это главное фото" : "Сделать главным")
+                        </button>
+                        <HopeIconAction Label="Удалить фото" Kind="delete" OnClick="() => DeletePhoto(viewingId)" />
+                    </div>
+                    <div class="hope-admin-photos">
+                        @foreach (var photoId in form.PhotoIds)
+                        {
+                            <button type="button"
+                                    class="hope-admin-photos__item @(photoId == viewingId ? "is-active" : null) @(photoId == form.CoverPhotoId ? "is-cover" : null)"
+                                    @onclick="() => OpenPhoto(photoId)"
+                                    aria-label="@(photoId == form.CoverPhotoId ? "Открыть главное фото" : "Открыть фото")">
                                 <img src="@($"/media/{photoId}?thumb=true")" alt="" />
                             </button>
-                            <HopeIconAction Label="Удалить фото" Kind="delete" OnClick="() => DeletePhoto(photoId)" />
-                        </div>
-                    }
-                </div>
-            }
-            @if (previewPhotoId is { } previewId)
-            {
-                <div class="hope-photo-preview" @onclick="ClosePhoto">
-                    <button type="button" class="hope-photo-preview__close" @onclick="ClosePhoto" aria-label="Закрыть фото">×</button>
-                    <img src="@($"/media/{previewId}")" alt="Просмотр фото" @onclick:stopPropagation="true" />
+                        }
+                    </div>
                 </div>
             }
             @if (!string.IsNullOrWhiteSpace(error))
@@ -194,6 +209,15 @@
     private Guid? previewPhotoId;
     private PersistingComponentStateSubscription persistSubscription;
 
+    private Guid ViewingPhotoId =>
+        previewPhotoId is { } selected && form.PhotoIds.Contains(selected)
+            ? selected
+            : form.CoverPhotoId is { } cover && form.PhotoIds.Contains(cover)
+                ? cover
+                : form.PhotoIds[0];
+
+    private int ViewingIndex => Math.Max(0, form.PhotoIds.IndexOf(ViewingPhotoId));
+
     protected override async Task OnParametersSetAsync()
     {
         Session.Restore(ApplicationState, HttpContextAccessor);
@@ -221,12 +245,48 @@
             }
 
             form = loaded;
+            previewPhotoId = form.CoverPhotoId ?? (form.PhotoIds.Count > 0 ? form.PhotoIds[0] : null);
         }
     }
 
     private void OpenPhoto(Guid photoId) => previewPhotoId = photoId;
 
-    private void ClosePhoto() => previewPhotoId = null;
+    private void ShowPrevPhoto()
+    {
+        if (form.PhotoIds.Count == 0)
+        {
+            return;
+        }
+
+        var index = ViewingIndex == 0 ? form.PhotoIds.Count - 1 : ViewingIndex - 1;
+        previewPhotoId = form.PhotoIds[index];
+    }
+
+    private void ShowNextPhoto()
+    {
+        if (form.PhotoIds.Count == 0)
+        {
+            return;
+        }
+
+        var index = ViewingIndex == form.PhotoIds.Count - 1 ? 0 : ViewingIndex + 1;
+        previewPhotoId = form.PhotoIds[index];
+    }
+
+    private async Task MakeCover(Guid photoId)
+    {
+        error = null;
+        notice = null;
+        form.CoverPhotoId = photoId;
+        previewPhotoId = photoId;
+        if (form.Id is { } petId && !await Admin.SetPhotosAsync(petId, form.PhotoIds, form.CoverPhotoId))
+        {
+            error = "Не удалось сделать фото главным.";
+            return;
+        }
+
+        notice = "Главное фото обновлено.";
+    }
 
     private async Task Upload(InputFileChangeEventArgs args)
     {
@@ -260,10 +320,12 @@
             }
 
             form.PhotoIds.Add(photoId.Value);
+            form.CoverPhotoId ??= photoId.Value;
+            previewPhotoId = photoId.Value;
             uploaded++;
         }
 
-        if (form.Id is { } petId && !await Admin.SetPhotosAsync(petId, form.PhotoIds))
+        if (form.Id is { } petId && !await Admin.SetPhotosAsync(petId, form.PhotoIds, form.CoverPhotoId))
         {
             error = "Фото загружены, но не удалось сохранить их в анкете.";
             return;
@@ -278,13 +340,14 @@
     {
         error = null;
         notice = null;
-        if (previewPhotoId == photoId)
+        form.PhotoIds.Remove(photoId);
+        if (form.CoverPhotoId == photoId)
         {
-            previewPhotoId = null;
+            form.CoverPhotoId = form.PhotoIds.Count > 0 ? form.PhotoIds[0] : null;
         }
 
-        form.PhotoIds.Remove(photoId);
-        if (form.Id is { } petId && !await Admin.SetPhotosAsync(petId, form.PhotoIds))
+        previewPhotoId = form.CoverPhotoId ?? (form.PhotoIds.Count > 0 ? form.PhotoIds[0] : null);
+        if (form.Id is { } petId && !await Admin.SetPhotosAsync(petId, form.PhotoIds, form.CoverPhotoId))
         {
             form.PhotoIds.Add(photoId);
             error = "Не удалось удалить фото из анкеты.";
@@ -317,7 +380,7 @@
             return;
         }
 
-        if (!await Admin.SetPhotosAsync(id.Value, form.PhotoIds))
+        if (!await Admin.SetPhotosAsync(id.Value, form.PhotoIds, form.CoverPhotoId))
         {
             error = "Анкета сохранена, но фотографии не удалось обновить.";
             form.Id = id;

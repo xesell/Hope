@@ -7,6 +7,8 @@ using System.Text;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.IdentityModel.Tokens;
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.PixelFormats;
 
 namespace Hope.Photos.Api.Tests;
 
@@ -55,6 +57,39 @@ public sealed class PhotosApiTests
         var stillThere = await anonymous.GetAsync($"/api/v1/photos/{uploadedBody.PhotoId}/file");
         Assert.Equal(HttpStatusCode.Unauthorized, unauthDelete.StatusCode);
         Assert.Equal(HttpStatusCode.OK, stillThere.StatusCode);
+    }
+
+    [Fact]
+    public async Task Uploaded_photo_is_cropped_to_the_shared_square()
+    {
+        await using var app = new PhotosFactory();
+        var admin = app.CreateClient();
+        admin.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", Token("Admin"));
+
+        using var image = new Image<Rgba32>(800, 400);
+        await using var source = new MemoryStream();
+        await image.SaveAsJpegAsync(source);
+        source.Position = 0;
+
+        using var form = new MultipartFormDataContent();
+        var file = new StreamContent(source);
+        file.Headers.ContentType = new MediaTypeHeaderValue("image/jpeg");
+        form.Add(file, "file", "wide.jpg");
+
+        var created = await admin.PostAsync("/api/v1/photos", form);
+        var body = await created.Content.ReadFromJsonAsync<PhotoBody>();
+        var display = await admin.GetByteArrayAsync($"/api/v1/photos/{body!.PhotoId}/file");
+        var thumb = await admin.GetByteArrayAsync($"/api/v1/photos/{body.PhotoId}/thumb");
+
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        Assert.Equal((1080, 1080), JpegSize(display));
+        Assert.Equal((480, 480), JpegSize(thumb));
+    }
+
+    private static (int Width, int Height) JpegSize(byte[] data)
+    {
+        using var image = Image.Load(data);
+        return (image.Width, image.Height);
     }
 
     private static string Token(string role)

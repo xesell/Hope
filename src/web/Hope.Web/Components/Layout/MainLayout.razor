@@ -1,12 +1,44 @@
 @inherits LayoutComponentBase
 @inject NavigationManager Navigation
 @inject HopeAssets Assets
+@inject AdminSession Session
+@inject PersistentComponentState ApplicationState
+@inject IHttpContextAccessor HttpContextAccessor
 
-<SiteHeader CurrentPath="@CurrentPath" Light="@(!IsHome)" PawIconUrl="@Assets.LogoPawUrl" HeartIconUrl="@Assets.HeartWhiteUrl" />
+<SiteHeader CurrentPath="@CurrentPath"
+            Light="@(!IsHome)"
+            PawIconUrl="@Assets.LogoPawUrl"
+            HeartIconUrl="@Assets.HeartWhiteUrl"
+            AdminHref="@AdminHref"
+            AdminLabel="@AdminLabel" />
 @Body
 
 @code {
     private string CurrentPath => new Uri(Navigation.Uri).AbsolutePath;
 
     private bool IsHome => CurrentPath is "/" or "";
+
+    private bool IsAdminEditPage =>
+        CurrentPath.StartsWith("/admin/menu", StringComparison.OrdinalIgnoreCase)
+        || CurrentPath.StartsWith("/admin/pets", StringComparison.OrdinalIgnoreCase);
+
+    private bool IsSignedIn
+    {
+        get
+        {
+            Session.Restore(ApplicationState, HttpContextAccessor);
+            if (Session.IsAuthenticated)
+            {
+                return true;
+            }
+
+            var cookie = HttpContextAccessor.HttpContext?.Request.Cookies[AdminSession.CookieName];
+            return !string.IsNullOrWhiteSpace(cookie);
+        }
+    }
+
+    private string AdminHref =>
+        IsSignedIn && !IsAdminEditPage ? "/admin/menu" : IsSignedIn ? CurrentPath : "/admin";
+
+    private string AdminLabel => IsSignedIn ? "Админка" : "Вход для администратора";
 }
