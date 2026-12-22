@@ -22,6 +22,17 @@ public sealed class HopeWhatsApp(IConfiguration configuration, NavigationManager
         return $"https://wa.me/{Digits}?text={Uri.EscapeDataString(message)}";
     }
 
-    private string Digits =>
-        new((configuration[SettingName] ?? string.Empty).Where(char.IsDigit).ToArray());
+    private string Digits
+    {
+        get
+        {
+            var digits = new string((configuration[SettingName] ?? string.Empty).Where(char.IsDigit).ToArray());
+            if (digits.Length == 11 && digits[0] == '8')
+            {
+                return "7" + digits[1..];
+            }
+
+            return digits;
+        }
+    }
 }
