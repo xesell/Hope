@@ -36,8 +36,34 @@
                     <option value="unknown">Не указан</option>
                 </select>
             </label>
-            <label>Возраст, месяцы <input type="number" min="0" max="360" @bind="form.AgeMonths" /></label>
-            <label>Подпись возраста <input @bind="form.AgeLabel" /></label>
+            <fieldset class="hope-age-choice">
+                <legend>Возраст</legend>
+                <div class="hope-age-choice__modes">
+                    <label class="hope-choice">
+                        <input type="radio" name="age-mode" checked="@(form.AgeMode == "age")" @onchange='() => form.AgeMode = "age"' />
+                        Указать возраст
+                    </label>
+                    <label class="hope-choice">
+                        <input type="radio" name="age-mode" checked="@(form.AgeMode == "birth")" @onchange='() => form.AgeMode = "birth"' />
+                        Указать дату рождения
+                    </label>
+                </div>
+                @if (form.AgeMode == "birth")
+                {
+                    <label>Дата рождения <input type="date" @bind="form.BirthDate" /></label>
+                }
+                else
+                {
+                    <div class="hope-age-choice__age">
+                        <label>Лет <input type="number" min="0" max="30" @bind="form.AgeYears" /></label>
+                        <label>Месяцев <input type="number" min="0" max="11" @bind="form.AgeRestMonths" /></label>
+                    </div>
+                }
+                <label class="hope-choice">
+                    <input type="checkbox" @bind="form.AgeApproximate" />
+                    примерно
+                </label>
+            </fieldset>
             <label>Размер
                 <select @bind="form.Size">
                     <option value="small">Маленький</option>
@@ -116,14 +142,24 @@
             <label>
                 Фотографии
                 <InputFile OnChange="Upload" accept="image/jpeg,image/png,image/webp" multiple />
+                <span class="hope-admin-hint">Можно выбрать несколько файлов сразу.</span>
             </label>
             @if (form.PhotoIds.Count > 0)
             {
                 <div class="hope-admin-photos">
                     @foreach (var photoId in form.PhotoIds)
                     {
-                        <img src="@($"/media/{photoId}?thumb=true")" alt="" />
+                        <button type="button" class="hope-admin-photos__item" @onclick="() => OpenPhoto(photoId)" aria-label="Открыть фото">
+                            <img src="@($"/media/{photoId}?thumb=true")" alt="" />
+                        </button>
                     }
+                </div>
+            }
+            @if (previewPhotoId is { } previewId)
+            {
+                <div class="hope-photo-preview" @onclick="ClosePhoto">
+                    <button type="button" class="hope-photo-preview__close" @onclick="ClosePhoto" aria-label="Закрыть фото">×</button>
+                    <img src="@($"/media/{previewId}")" alt="Просмотр фото" @onclick:stopPropagation="true" />
                 </div>
             }
             @if (!string.IsNullOrWhiteSpace(error))
@@ -152,6 +188,7 @@
     private AdminPetForm form = new();
     private string? error;
     private string? notice;
+    private Guid? previewPhotoId;
     private PersistingComponentStateSubscription persistSubscription;
 
     protected override async Task OnParametersSetAsync()
@@ -184,10 +221,27 @@
         }
     }
 
+    private void OpenPhoto(Guid photoId) => previewPhotoId = photoId;
+
+    private void ClosePhoto() => previewPhotoId = null;
+
     private async Task Upload(InputFileChangeEventArgs args)
     {
         error = null;
-        foreach (var file in args.GetMultipleFiles(8))
+        notice = null;
+        IReadOnlyList<IBrowserFile> files;
+        try
+        {
+            files = args.GetMultipleFiles(20);
+        }
+        catch (InvalidOperationException)
+        {
+            error = "Можно загрузить не больше 20 фотографий за раз.";
+            return;
+        }
+
+        var uploaded = 0;
+        foreach (var file in files)
         {
             await using var stream = file.OpenReadStream(10 * 1024 * 1024);
             using var buffer = new MemoryStream();
@@ -196,14 +250,19 @@
             var photoId = await Admin.UploadPhotoAsync(buffer, file.Name, file.ContentType);
             if (photoId is null)
             {
-                error = "Не удалось загрузить фото.";
+                error = uploaded == 0
+                    ? "Не удалось загрузить фото."
+                    : $"Загружено {uploaded} из {files.Count}. Остальные фото не удалось загрузить.";
                 return;
             }
 
             form.PhotoIds.Add(photoId.Value);
+            uploaded++;
         }
 
-        notice = "Фото добавлены. Сохраните анкету.";
+        notice = uploaded == 1
+            ? "Фото добавлено. Сохраните анкету."
+            : $"Добавлено фотографий: {uploaded}. Сохраните анкету.";
     }
 
     private async Task Save()

@@ -100,6 +100,77 @@ public static class AgeGroups
     };
 }
 
+public static class PetAge
+{
+    public const int MaxMonths = 360;
+
+    public static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow);
+
+    public static int CurrentMonths(int storedMonths, DateOnly? birthDate, DateOnly? today = null)
+    {
+        if (birthDate is { } born)
+        {
+            return MonthsBetween(born, today ?? Today);
+        }
+
+        return storedMonths;
+    }
+
+    public static int MonthsBetween(DateOnly birthDate, DateOnly today)
+    {
+        var months = ((today.Year - birthDate.Year) * 12) + today.Month - birthDate.Month;
+        if (today.Day < birthDate.Day)
+        {
+            months--;
+        }
+
+        return Math.Clamp(months, 0, MaxMonths);
+    }
+
+    public static string Label(int months, bool approximate)
+    {
+        var years = months / 12;
+        var rest = months % 12;
+        string text;
+        if (years == 0)
+        {
+            text = $"{rest} {Plural(rest, "месяц", "месяца", "месяцев")}";
+        }
+        else if (rest == 0)
+        {
+            text = $"{years} {Plural(years, "год", "года", "лет")}";
+        }
+        else
+        {
+            text = $"{years} {Plural(years, "год", "года", "лет")} {rest} {Plural(rest, "месяц", "месяца", "месяцев")}";
+        }
+
+        return approximate ? $"примерно {text}" : text;
+    }
+
+    private static string Plural(int value, string one, string few, string many)
+    {
+        var n = Math.Abs(value) % 100;
+        var n1 = n % 10;
+        if (n is > 10 and < 20)
+        {
+            return many;
+        }
+
+        if (n1 == 1)
+        {
+            return one;
+        }
+
+        if (n1 is >= 2 and <= 4)
+        {
+            return few;
+        }
+
+        return many;
+    }
+}
+
 public static class CatalogText
 {
     public static string SpeciesLabel(PetSpecies species) => species switch

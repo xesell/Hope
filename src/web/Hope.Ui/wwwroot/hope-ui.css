@@ -473,10 +473,55 @@ a { color: inherit; text-decoration: none; }
 
 .hope-admin-form--wide label:nth-child(1),
 .hope-admin-form--wide label:nth-child(2),
+.hope-admin-form--wide .hope-age-choice,
 .hope-admin-form--wide .hope-admin-photos,
 .hope-admin-form--wide .hope-admin-error,
+.hope-admin-form--wide .hope-admin-hint,
 .hope-admin-form--wide button {
     grid-column: 1 / -1;
+}
+
+.hope-age-choice {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid #d9d2c3;
+    border-radius: 16px;
+    background: #fffdf8;
+}
+
+.hope-age-choice legend {
+    padding: 0 6px;
+    font-weight: 700;
+}
+
+.hope-age-choice__modes,
+.hope-age-choice__age {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.hope-choice {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.hope-admin-form input[type="checkbox"],
+.hope-admin-form input[type="radio"],
+.hope-age-choice input[type="checkbox"],
+.hope-age-choice input[type="radio"] {
+    width: auto;
+    min-height: 0;
+}
+
+.hope-admin-hint {
+    font-weight: 500;
+    color: #5c584c;
+    font-size: 0.92rem;
 }
 
 .hope-admin-list {
@@ -503,11 +548,50 @@ a { color: inherit; text-decoration: none; }
     gap: 8px;
 }
 
+.hope-admin-photos__item {
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+}
+
 .hope-admin-photos img {
     width: 88px;
     height: 88px;
     object-fit: cover;
     border-radius: 12px;
+    display: block;
+}
+
+.hope-photo-preview {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: rgba(26, 25, 20, 0.78);
+}
+
+.hope-photo-preview img {
+    max-width: min(920px, 100%);
+    max-height: calc(100vh - 48px);
+    border-radius: 16px;
+    object-fit: contain;
+}
+
+.hope-photo-preview__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: #fffdf8;
+    color: #1a1914;
+    font-size: 1.6rem;
+    cursor: pointer;
 }
 
 .hope-admin-error { color: #9a3412; }
@@ -618,7 +702,9 @@ a { color: inherit; text-decoration: none; }
     .hope-filters { grid-template-columns: 1fr 1fr; }
     .hope-pet-page__layout,
     .hope-admin-form--wide,
-    .hope-facts { grid-template-columns: 1fr; }
+    .hope-facts,
+    .hope-age-choice__modes,
+    .hope-age-choice__age { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 640px) {

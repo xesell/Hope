@@ -6,7 +6,8 @@ using Microsoft.Extensions.Options;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents();
+    .AddInteractiveServerComponents()
+    .AddHubOptions(options => options.MaximumReceiveMessageSize = 64 * 1024 * 1024);
 
 builder.Services.Configure<HopeApiOptions>(builder.Configuration.GetSection(HopeApiOptions.SectionName));
 builder.Services.AddHttpClient<HopeCatalogClient>();

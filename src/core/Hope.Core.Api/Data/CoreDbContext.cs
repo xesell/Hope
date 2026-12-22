@@ -17,6 +17,10 @@ public sealed class Pet
 
     public string AgeLabel { get; set; } = "";
 
+    public DateOnly? BirthDate { get; set; }
+
+    public bool AgeApproximate { get; set; }
+
     public PetSize Size { get; set; }
 
     public PetCoatColor CoatColor { get; set; }

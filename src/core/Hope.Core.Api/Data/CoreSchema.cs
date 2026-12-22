@@ -29,6 +29,8 @@ public static class CoreSchema
             ALTER TABLE core.pets ADD COLUMN IF NOT EXISTS "GoodWithCats" character varying(32) NOT NULL DEFAULT 'Unknown';
             ALTER TABLE core.pets ADD COLUMN IF NOT EXISTS "GoodWithDogs" character varying(32) NOT NULL DEFAULT 'Unknown';
             ALTER TABLE core.pets ADD COLUMN IF NOT EXISTS "EnergyLevel" character varying(32) NOT NULL DEFAULT 'Unknown';
+            ALTER TABLE core.pets ADD COLUMN IF NOT EXISTS "BirthDate" date NULL;
+            ALTER TABLE core.pets ADD COLUMN IF NOT EXISTS "AgeApproximate" boolean NOT NULL DEFAULT false;
             CREATE INDEX IF NOT EXISTS "IX_pets_CoatColor" ON core.pets ("CoatColor");
             """,
             cancellationToken);

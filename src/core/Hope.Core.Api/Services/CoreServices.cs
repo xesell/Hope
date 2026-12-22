@@ -106,20 +106,12 @@ public sealed class PetService(CoreDbContext db)
             pets = pets.Where(x => x.CoatColor == coatColor);
         }
 
+        var list = await pets.OrderBy(x => x.Name).ToListAsync(cancellationToken);
         if (query.AgeGroup is { } ageGroup)
         {
-            pets = ageGroup switch
-            {
-                PetAgeGroup.Baby => pets.Where(x => x.AgeMonths < AgeGroups.YoungFromMonths),
-                PetAgeGroup.Young => pets.Where(x =>
-                    x.AgeMonths >= AgeGroups.YoungFromMonths && x.AgeMonths < AgeGroups.AdultFromMonths),
-                PetAgeGroup.Adult => pets.Where(x =>
-                    x.AgeMonths >= AgeGroups.AdultFromMonths && x.AgeMonths < AgeGroups.SeniorFromMonths),
-                _ => pets.Where(x => x.AgeMonths >= AgeGroups.SeniorFromMonths)
-            };
+            list = list.Where(pet => AgeGroups.FromMonths(PetMapper.CurrentAgeMonths(pet)) == ageGroup).ToList();
         }
 
-        var list = await pets.OrderBy(x => x.Name).ToListAsync(cancellationToken);
         return list.Select(PetMapper.ToListItem).ToList();
     }
 
@@ -306,9 +298,13 @@ public sealed class ShelterService(CoreDbContext db)
 
 file static class PetMapper
 {
+    public static int CurrentAgeMonths(Pet pet) =>
+        PetAge.CurrentMonths(pet.AgeMonths, pet.BirthDate);
+
     public static PetListItemResponse ToListItem(Pet pet)
     {
-        var group = AgeGroups.FromMonths(pet.AgeMonths);
+        var ageMonths = CurrentAgeMonths(pet);
+        var group = AgeGroups.FromMonths(ageMonths);
         var cover = pet.Photos.OrderBy(x => x.SortOrder).FirstOrDefault(x => x.IsCover)?.PhotoId
             ?? pet.Photos.OrderBy(x => x.SortOrder).FirstOrDefault()?.PhotoId;
         return new PetListItemResponse
@@ -319,8 +315,10 @@ file static class PetMapper
             SpeciesLabel = CatalogText.SpeciesLabel(pet.Species),
             Sex = pet.Sex,
             SexLabel = CatalogText.SexLabel(pet.Sex),
-            AgeMonths = pet.AgeMonths,
-            AgeLabel = string.IsNullOrWhiteSpace(pet.AgeLabel) ? $"{pet.AgeMonths} мес." : pet.AgeLabel,
+            AgeMonths = ageMonths,
+            AgeLabel = PetAge.Label(ageMonths, pet.AgeApproximate),
+            BirthDate = pet.BirthDate,
+            AgeApproximate = pet.AgeApproximate,
             AgeGroup = group,
             AgeGroupLabel = AgeGroups.Label(group),
             Size = pet.Size,
@@ -349,6 +347,8 @@ file static class PetMapper
             SexLabel = list.SexLabel,
             AgeMonths = list.AgeMonths,
             AgeLabel = list.AgeLabel,
+            BirthDate = list.BirthDate,
+            AgeApproximate = list.AgeApproximate,
             AgeGroup = list.AgeGroup,
             AgeGroupLabel = list.AgeGroupLabel,
             Size = list.Size,
@@ -435,16 +435,31 @@ file static class PetMapper
             errors["sex"] = ["Укажите пол: male, female или unknown."];
         }
 
+        DateOnly? birthDate = request.BirthDate;
+        var ageApproximate = request.AgeApproximate ?? false;
         var ageMonths = request.AgeMonths ?? 0;
-        if (ageMonths is < 0 or > 360)
+        if (birthDate is { } born)
+        {
+            var today = PetAge.Today;
+            if (born > today)
+            {
+                errors["birthDate"] = ["Дата рождения не может быть в будущем."];
+            }
+            else
+            {
+                ageMonths = PetAge.MonthsBetween(born, today);
+                if (ageMonths > PetAge.MaxMonths)
+                {
+                    errors["birthDate"] = ["Дата рождения слишком давняя."];
+                }
+            }
+        }
+        else if (ageMonths is < 0 or > PetAge.MaxMonths)
         {
             errors["ageMonths"] = ["Возраст указывается в месяцах от 0 до 360."];
         }
 
-        if (!string.IsNullOrWhiteSpace(request.AgeLabel) && request.AgeLabel.Trim().Length > 80)
-        {
-            errors["ageLabel"] = ["Подпись возраста не длиннее 80 символов."];
-        }
+        var ageLabel = PetAge.Label(ageMonths < 0 ? 0 : Math.Min(ageMonths, PetAge.MaxMonths), ageApproximate);
 
         var size = PetSize.Medium;
         if (!string.IsNullOrWhiteSpace(request.Size) && !CatalogText.TrySize(request.Size, out size))
@@ -577,7 +592,9 @@ file static class PetMapper
             species,
             sex,
             ageMonths,
-            (request.AgeLabel ?? "").Trim(),
+            ageLabel,
+            birthDate,
+            ageApproximate,
             size,
             coatColor,
             (request.Breed ?? "").Trim(),
@@ -648,6 +665,8 @@ file static class PetMapper
         pet.Sex = bound.Sex;
         pet.AgeMonths = bound.AgeMonths;
         pet.AgeLabel = bound.AgeLabel;
+        pet.BirthDate = bound.BirthDate;
+        pet.AgeApproximate = bound.AgeApproximate;
         pet.Size = bound.Size;
         pet.CoatColor = bound.CoatColor;
         pet.Breed = bound.Breed;
@@ -693,6 +712,8 @@ file sealed record BoundPet(
     PetSex Sex,
     int AgeMonths,
     string AgeLabel,
+    DateOnly? BirthDate,
+    bool AgeApproximate,
     PetSize Size,
     PetCoatColor CoatColor,
     string Breed,

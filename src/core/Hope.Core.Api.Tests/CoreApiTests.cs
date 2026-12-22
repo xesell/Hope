@@ -169,6 +169,32 @@ public sealed class CoreApiTests
     }
 
     [Fact]
+    public async Task Birth_date_and_approximate_age_are_shown_on_the_public_card()
+    {
+        await using var app = NewApp();
+        var admin = AdminClient(app);
+        var birthDate = DateOnly.FromDateTime(DateTime.UtcNow).AddYears(-2);
+        var created = await admin.PostAsJsonAsync("/api/v1/admin/pets", new
+        {
+            name = "Буся",
+            species = "cat",
+            sex = "female",
+            birthDate,
+            ageApproximate = true,
+            size = "small",
+            status = "lookingForHome"
+        });
+        var card = await created.Content.ReadFromJsonAsync<PetCardResponse>(Json);
+        var publicCard = await app.CreateClient().GetFromJsonAsync<PetCardResponse>($"/api/v1/pets/{card!.Id}", Json);
+
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        Assert.Equal(birthDate, publicCard!.BirthDate);
+        Assert.True(publicCard.AgeApproximate);
+        Assert.Equal(24, publicCard.AgeMonths);
+        Assert.Equal("примерно 2 года", publicCard.AgeLabel);
+    }
+
+    [Fact]
     public async Task Admin_can_delete_a_pet_card()
     {
         await using var app = NewApp();

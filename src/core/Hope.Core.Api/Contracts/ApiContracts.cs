@@ -23,6 +23,10 @@ public sealed class PetWrite
 
     public string? AgeLabel { get; set; }
 
+    public DateOnly? BirthDate { get; set; }
+
+    public bool? AgeApproximate { get; set; }
+
     public string? Size { get; set; }
 
     public string? CoatColor { get; set; }
@@ -161,6 +165,10 @@ public class PetListItemResponse
     public int AgeMonths { get; set; }
 
     public string AgeLabel { get; set; } = "";
+
+    public DateOnly? BirthDate { get; set; }
+
+    public bool AgeApproximate { get; set; }
 
     public PetAgeGroup AgeGroup { get; set; }
 

@@ -155,6 +155,11 @@ public sealed class AdminPetForm
     public string Sex { get; set; } = "unknown";
     public int AgeMonths { get; set; }
     public string AgeLabel { get; set; } = "";
+    public string AgeMode { get; set; } = "age";
+    public int AgeYears { get; set; }
+    public int AgeRestMonths { get; set; }
+    public DateOnly? BirthDate { get; set; }
+    public bool AgeApproximate { get; set; }
     public string Size { get; set; } = "medium";
     public string CoatColor { get; set; } = "unknown";
     public string Breed { get; set; } = "";
@@ -184,8 +189,9 @@ public sealed class AdminPetForm
         name = Name,
         species = Species,
         sex = Sex,
-        ageMonths = AgeMonths,
-        ageLabel = AgeLabel,
+        ageMonths = AgeMode == "birth" ? AgeMonths : Math.Clamp(AgeYears, 0, 30) * 12 + Math.Clamp(AgeRestMonths, 0, 11),
+        birthDate = AgeMode == "birth" ? BirthDate : null,
+        ageApproximate = AgeApproximate,
         size = Size,
         coatColor = CoatColor,
         breed = Breed,
@@ -219,6 +225,11 @@ public sealed class AdminPetForm
         Sex = card.Sex,
         AgeMonths = card.AgeMonths,
         AgeLabel = card.AgeLabel,
+        AgeMode = card.BirthDate is null ? "age" : "birth",
+        AgeYears = card.AgeMonths / 12,
+        AgeRestMonths = card.AgeMonths % 12,
+        BirthDate = card.BirthDate,
+        AgeApproximate = card.AgeApproximate,
         Size = card.Size,
         CoatColor = string.IsNullOrWhiteSpace(card.CoatColor) ? "unknown" : card.CoatColor,
         Breed = card.Breed,
@@ -256,6 +267,8 @@ public sealed class AdminPetCard
     public string Sex { get; set; } = "";
     public int AgeMonths { get; set; }
     public string AgeLabel { get; set; } = "";
+    public DateOnly? BirthDate { get; set; }
+    public bool AgeApproximate { get; set; }
     public string Size { get; set; } = "";
     public string CoatColor { get; set; } = "";
     public string Breed { get; set; } = "";
