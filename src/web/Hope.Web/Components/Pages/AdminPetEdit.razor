@@ -4,10 +4,12 @@
 @inject HopeAdminClient Admin
 @inject AdminSession Session
 @inject NavigationManager Navigation
+@inject PersistentComponentState ApplicationState
+@inject IHttpContextAccessor HttpContextAccessor
+@implements IDisposable
 
 <PageTitle>@(form.Id is null ? "Новый питомец" : form.Name) — админка hope.kst</PageTitle>
 
-<AdminSessionLoader />
 <section class="hope-page hope-admin">
     <p><a href="/admin/menu">← К меню</a></p>
     <h1>@(form.Id is null ? "Новый питомец" : form.Name)</h1>
@@ -150,9 +152,19 @@
     private AdminPetForm form = new();
     private string? error;
     private string? notice;
+    private PersistingComponentStateSubscription persistSubscription;
 
     protected override async Task OnParametersSetAsync()
     {
+        Session.Restore(ApplicationState, HttpContextAccessor);
+        if (persistSubscription.Equals(default(PersistingComponentStateSubscription)))
+        {
+            persistSubscription = ApplicationState.RegisterOnPersisting(() =>
+            {
+                Session.Persist(ApplicationState);
+                return Task.CompletedTask;
+            });
+        }
         if (!Session.IsAuthenticated)
         {
             Navigation.NavigateTo("/admin", forceLoad: true);
@@ -252,4 +264,6 @@
 
         Navigation.NavigateTo("/admin/menu");
     }
+
+    public void Dispose() => persistSubscription.Dispose();
 }

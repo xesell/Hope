@@ -5,10 +5,12 @@
 @inject AdminSession Session
 @inject NavigationManager Navigation
 @inject HopeAssets Assets
+@inject PersistentComponentState ApplicationState
+@inject IHttpContextAccessor HttpContextAccessor
+@implements IDisposable
 
 <PageTitle>Меню — админка hope.kst</PageTitle>
 
-<AdminSessionLoader />
 <section class="hope-page hope-admin">
     <div class="hope-admin__head">
         <h1>Меню администратора</h1>
@@ -95,9 +97,16 @@
     private IReadOnlyList<AdminPetListItem> active = [];
     private IReadOnlyList<AdminPetListItem> archived = [];
     private string? error;
+    private PersistingComponentStateSubscription persistSubscription;
 
     protected override async Task OnInitializedAsync()
     {
+        Session.Restore(ApplicationState, HttpContextAccessor);
+        persistSubscription = ApplicationState.RegisterOnPersisting(() =>
+        {
+            Session.Persist(ApplicationState);
+            return Task.CompletedTask;
+        });
         if (!Session.IsAuthenticated)
         {
             Navigation.NavigateTo("/admin", forceLoad: true);
@@ -106,6 +115,8 @@
 
         await LoadAsync();
     }
+
+    public void Dispose() => persistSubscription.Dispose();
 
     private async Task LoadAsync()
     {
