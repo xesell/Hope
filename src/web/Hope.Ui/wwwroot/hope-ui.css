@@ -32,8 +32,7 @@ a { color: inherit; text-decoration: none; }
 .hope-logo__paw,
 .hope-btn svg,
 .hope-btn img,
-.hope-pet__go img,
-.hope-pet__heart img {
+.hope-pet__go img {
     width: 22px;
     height: 22px;
     fill: currentColor;
@@ -41,8 +40,7 @@ a { color: inherit; text-decoration: none; }
 }
 
 .hope-btn img,
-.hope-pet__go img,
-.hope-pet__heart img {
+.hope-pet__go img {
     width: 18px;
     height: 18px;
 }
@@ -260,14 +258,17 @@ a { color: inherit; text-decoration: none; }
     background: #ddd6c8;
 }
 
+.hope-pet__photo,
+.hope-pet__photo img,
 .hope-pet__media > img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
 .hope-pet__badge,
-.hope-pet__heart {
+.hope-pet__adopt {
     position: absolute;
     top: 12px;
     background: rgba(255, 255, 255, 0.92);
@@ -283,17 +284,49 @@ a { color: inherit; text-decoration: none; }
     font-family: "Segoe UI Symbol", "Segoe UI", Manrope, sans-serif;
 }
 
-.hope-pet__heart {
+.hope-pet__adopt {
     right: 12px;
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     display: grid;
     place-items: center;
     background: rgba(20, 19, 15, 0.42);
+    color: #fff;
 }
 
-.hope-pet__heart svg { width: 16px; height: 16px; }
+.hope-pet__adopt svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hope-pet__adopt-tip {
+    display: none;
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 8px);
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: #1a1914;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 2;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .hope-pet__adopt:hover .hope-pet__adopt-tip,
+    .hope-pet__adopt:focus-visible .hope-pet__adopt-tip {
+        display: block;
+    }
+}
 
 .hope-pet__body {
     display: flex;
