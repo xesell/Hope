@@ -1,0 +1,35 @@
+<header class="hope-header @(Light ? "hope-header--light" : null)">
+    <div class="hope-header__inner">
+        <HopeLogo IconUrl="@PawIconUrl" />
+        <nav class="hope-nav" aria-label="Основное меню">
+            @foreach (var item in Items)
+            {
+                <a class="@(IsActive(item.Href) ? "is-active" : null)" href="@item.Href">@item.Label</a>
+            }
+        </nav>
+        <HopeButton Text="Помочь приюту" Href="/help" ShowHeart="true" HeartIconUrl="@HeartIconUrl" />
+    </div>
+</header>
+
+@code {
+    [Parameter] public string CurrentPath { get; set; } = "/";
+    [Parameter] public bool Light { get; set; }
+    [Parameter] public string? PawIconUrl { get; set; }
+    [Parameter] public string? HeartIconUrl { get; set; }
+
+    private static readonly NavItem[] Items =
+    [
+        new("Главная", "/"),
+        new("Наши питомцы", "/pets"),
+        new("Как забрать питомца", "/adopt"),
+        new("О приюте", "/about"),
+        new("Контакты", "/contacts")
+    ];
+
+    private bool IsActive(string href) =>
+        href == "/"
+            ? CurrentPath is "/" or ""
+            : CurrentPath.StartsWith(href, StringComparison.OrdinalIgnoreCase);
+
+    private sealed record NavItem(string Label, string Href);
+}

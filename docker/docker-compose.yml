@@ -1,4 +1,4 @@
-# Hope: postgres, seq, auth, core, photos.
+# Hope: postgres, seq, auth, core, photos, web.
 # From the repository root:
 #   docker compose -f docker/docker-compose.yml --env-file docker/.env up -d --build
 
@@ -112,6 +112,26 @@ services:
       postgres:
         condition: service_healthy
       seq:
+        condition: service_started
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        PROJECT_PATH: src/web/Hope.Web/Hope.Web.csproj
+        ASSEMBLY_NAME: Hope.Web
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      HopeApi__CoreBaseUrl: http://core:8080
+      HopeApi__PhotosBaseUrl: http://photos:8080
+    ports:
+      - "5020:8080"
+    depends_on:
+      core:
+        condition: service_started
+      photos:
         condition: service_started
     restart: unless-stopped
 

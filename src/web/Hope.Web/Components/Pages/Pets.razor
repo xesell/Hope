@@ -1,0 +1,33 @@
+@page "/pets"
+@inject HopeCatalogClient Catalog
+@inject HopeAssets Assets
+
+<PageTitle>Наши питомцы — hope.kst</PageTitle>
+
+<section class="hope-home-pets">
+    <SectionHeading Title="Наши питомцы" ShowHeart="true" HeartIconUrl="@Assets.HeartUrl" />
+    <div class="hope-pet-grid">
+        @foreach (var pet in pets)
+        {
+            <PetCard Name="@pet.Name"
+                     SpeciesLabel="@pet.SpeciesLabel"
+                     Sex="@pet.Sex"
+                     Meta="@pet.Meta"
+                     ImageUrl="@pet.ImageUrl"
+                     Href="@pet.Href"
+                     HeartIconUrl="@Assets.HeartWhiteUrl"
+                     ArrowIconUrl="@Assets.ArrowWhiteUrl"
+                     FemaleIconUrl="@Assets.GenderFemaleUrl"
+                     MaleIconUrl="@Assets.GenderMaleUrl" />
+        }
+    </div>
+</section>
+
+@code {
+    private IReadOnlyList<HomePet> pets = HomePet.Demo;
+
+    protected override async Task OnInitializedAsync()
+    {
+        pets = await Catalog.GetHomePetsAsync();
+    }
+}

@@ -1,0 +1,12 @@
+@inherits LayoutComponentBase
+@inject NavigationManager Navigation
+@inject HopeAssets Assets
+
+<SiteHeader CurrentPath="@CurrentPath" Light="@(!IsHome)" PawIconUrl="@Assets.LogoPawUrl" HeartIconUrl="@Assets.HeartWhiteUrl" />
+@Body
+
+@code {
+    private string CurrentPath => new Uri(Navigation.Uri).AbsolutePath;
+
+    private bool IsHome => CurrentPath is "/" or "";
+}

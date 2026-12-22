@@ -12,11 +12,12 @@
 | Фотографии | S3-совместимый API (`S3:ServiceUrl`, `S3:Bucket`, `S3:AccessKey`, `S3:SecretKey`, `S3:Region`, `S3:ForcePathStyle`) |
 | Логи | Serilog в консоль и в Seq (`Seq:ServerUrl`, необязательно `Seq:ApiKey`) |
 | Запуск | Docker Compose: postgres, seq, auth, core, photos |
+| Публичный сайт | Blazor Interactive Server, `Hope.Web`, порт 5020; общие блоки в `Hope.Ui` |
 
 ## Схема
 
 ```text
-Гость и будущий сайт          Сотрудник
+Гость и сайт Hope.Web         Сотрудник
         │                         │ JWT
         ▼                         ▼
  Hope.Core.Api  ──────────  Hope.Auth.Api

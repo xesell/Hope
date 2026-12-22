@@ -1,0 +1,65 @@
+<article class="hope-pet">
+    <a class="hope-pet__media" href="@Href">
+        <img src="@ImageUrl" alt="@Name" />
+        <span class="hope-pet__badge">
+            @SpeciesLabel
+            @if (!string.IsNullOrWhiteSpace(SexIconUrl))
+            {
+                <img src="@SexIconUrl" alt="@SexMark" />
+            }
+        </span>
+        <span class="hope-pet__heart" aria-hidden="true">
+            @if (!string.IsNullOrWhiteSpace(HeartIconUrl))
+            {
+                <img src="@HeartIconUrl" alt="" />
+            }
+            else
+            {
+                <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2C5 8 6.8 6.4 9 6.4c1.3 0 2.4.6 3 1.6.6-1 1.7-1.6 3-1.6 2.2 0 4 1.6 4 4.4C19 15.6 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.7" /></svg>
+            }
+        </span>
+    </a>
+    <div class="hope-pet__body">
+        <div>
+            <h3><a href="@Href">@Name</a></h3>
+            <p>@Meta</p>
+        </div>
+        <a class="hope-pet__go" href="@Href" aria-label="Открыть анкету @Name">
+            @if (!string.IsNullOrWhiteSpace(ArrowIconUrl))
+            {
+                <img src="@ArrowIconUrl" alt="" />
+            }
+            else
+            {
+                <span aria-hidden="true">→</span>
+            }
+        </a>
+    </div>
+</article>
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public string SpeciesLabel { get; set; } = "";
+    [Parameter] public string Sex { get; set; } = "";
+    [Parameter] public string Meta { get; set; } = "";
+    [Parameter] public string ImageUrl { get; set; } = "";
+    [Parameter] public string Href { get; set; } = "/pets";
+    [Parameter] public string? HeartIconUrl { get; set; }
+    [Parameter] public string? ArrowIconUrl { get; set; }
+    [Parameter] public string? FemaleIconUrl { get; set; }
+    [Parameter] public string? MaleIconUrl { get; set; }
+
+    private string? SexIconUrl => Sex switch
+    {
+        "female" or "девочка" => FemaleIconUrl,
+        "male" or "мальчик" => MaleIconUrl,
+        _ => null
+    };
+
+    private string SexMark => Sex switch
+    {
+        "female" or "девочка" => "♀",
+        "male" or "мальчик" => "♂",
+        _ => ""
+    };
+}

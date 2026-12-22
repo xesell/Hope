@@ -1,0 +1,19 @@
+@page "/help"
+@inject HopeCatalogClient Catalog
+
+<PageTitle>Помочь приюту — hope.kst</PageTitle>
+
+<PageIntro Title="Помочь приюту" Lead="@(help ?? "Приюту нужны корм, лекарства и тёплые вещи. Актуальные реквизиты появятся здесь, когда сотрудник их сохранит.")" />
+
+@code {
+    private string? help;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var shelter = await Catalog.GetShelterAsync();
+        if (!string.IsNullOrWhiteSpace(shelter?.HelpRequisites))
+        {
+            help = shelter.HelpRequisites;
+        }
+    }
+}

@@ -1,0 +1,19 @@
+@page "/adopt"
+@inject HopeCatalogClient Catalog
+
+<PageTitle>Как забрать питомца — hope.kst</PageTitle>
+
+<PageIntro Title="Как забрать питомца" Lead="@(rules ?? "Выберите питомца в каталоге и напишите приюту. Сотрудник расскажет, как проходит знакомство и пристройство.")" />
+
+@code {
+    private string? rules;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var shelter = await Catalog.GetShelterAsync();
+        if (!string.IsNullOrWhiteSpace(shelter?.AdoptionRules))
+        {
+            rules = shelter.AdoptionRules;
+        }
+    }
+}

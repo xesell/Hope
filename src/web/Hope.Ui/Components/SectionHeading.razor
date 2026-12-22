@@ -1,0 +1,41 @@
+<div class="hope-section-head">
+    <h2>
+        @Title
+        @if (ShowHeart)
+        {
+            @if (!string.IsNullOrWhiteSpace(HeartIconUrl))
+            {
+                <img class="hope-section-head__heart" src="@HeartIconUrl" alt="" />
+            }
+            else
+            {
+                <svg class="hope-section-head__heart" viewBox="0 0 48 42" aria-hidden="true">
+                    <path d="M24 38S6 26.5 6 15.2C6 9.4 10.2 5.5 15.4 5.5c3.2 0 5.8 1.6 8.6 5.2 2.8-3.6 5.4-5.2 8.6-5.2C37.8 5.5 42 9.4 42 15.2 42 26.5 24 38 24 38z" />
+                </svg>
+            }
+        }
+    </h2>
+    @if (!string.IsNullOrWhiteSpace(LinkHref))
+    {
+        <a class="hope-section-head__link" href="@LinkHref">
+            @LinkText
+            @if (!string.IsNullOrWhiteSpace(ArrowIconUrl))
+            {
+                <img src="@ArrowIconUrl" alt="" />
+            }
+            else
+            {
+                <span aria-hidden="true">→</span>
+            }
+        </a>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public bool ShowHeart { get; set; }
+    [Parameter] public string? LinkText { get; set; }
+    [Parameter] public string? LinkHref { get; set; }
+    [Parameter] public string? HeartIconUrl { get; set; }
+    [Parameter] public string? ArrowIconUrl { get; set; }
+}

@@ -1,0 +1,19 @@
+@page "/contacts"
+@inject HopeCatalogClient Catalog
+
+<PageTitle>Контакты — hope.kst</PageTitle>
+
+<PageIntro Title="Контакты" Lead="Связаться с приютом можно по телефону, почте или адресу ниже.">
+    <p>@(shelter?.Phone)</p>
+    <p>@(shelter?.Email)</p>
+    <p>@(shelter?.Address)</p>
+</PageIntro>
+
+@code {
+    private ShelterDto? shelter;
+
+    protected override async Task OnInitializedAsync()
+    {
+        shelter = await Catalog.GetShelterAsync();
+    }
+}

@@ -1,0 +1,21 @@
+<a class="hope-logo" href="/" aria-label="hope.kst">
+    @if (!string.IsNullOrWhiteSpace(IconUrl))
+    {
+        <img class="hope-logo__paw" src="@IconUrl" alt="" />
+    }
+    else
+    {
+        <svg class="hope-logo__paw" viewBox="0 0 32 32" aria-hidden="true">
+            <ellipse cx="8" cy="11" rx="3.1" ry="4.2" />
+            <ellipse cx="14.2" cy="7.4" rx="3.1" ry="4.2" />
+            <ellipse cx="20.6" cy="7.6" rx="3.1" ry="4.2" />
+            <ellipse cx="25.4" cy="12.2" rx="3.1" ry="4.2" />
+            <path d="M16.2 14.2c-4.6 0-8.2 3.3-8.2 7.1 0 2.6 2.1 4.5 4.6 4.5 1.3 0 2.3-.5 3.6-.5s2.3.5 3.6.5c2.5 0 4.6-1.9 4.6-4.5 0-3.8-3.6-7.1-8.2-7.1z" />
+        </svg>
+    }
+    <span>hope.kst</span>
+</a>
+
+@code {
+    [Parameter] public string? IconUrl { get; set; }
+}

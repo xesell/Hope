@@ -1,0 +1,19 @@
+@page "/about"
+@inject HopeCatalogClient Catalog
+
+<PageTitle>О приюте — hope.kst</PageTitle>
+
+<PageIntro Title="О приюте" Lead="@(about ?? "Приют для бездомных животных в Костанае. Помогаем найти семью тем, кто её ещё не обрёл.")" />
+
+@code {
+    private string? about;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var shelter = await Catalog.GetShelterAsync();
+        if (!string.IsNullOrWhiteSpace(shelter?.About))
+        {
+            about = shelter.About;
+        }
+    }
+}

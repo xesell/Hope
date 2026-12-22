@@ -1,0 +1,24 @@
+<section class="hope-hero">
+    <img class="hope-hero__photo" src="@ImageUrl" srcset="@ImageSrcSet" sizes="100vw" alt="@ImageAlt" />
+    <div class="hope-hero__shade"></div>
+    <div class="hope-hero__content">
+        <h1>
+            <span>Каждый</span>
+            <span>заслуживает <span class="hope-hero__home">дом</span></span>
+        </h1>
+        <p>Приют для бездомных животных в Костанае.<br />Помогаем найти семью тем, кто её ещё не обрёл.</p>
+        <div class="hope-hero__actions">
+            <HopeButton Text="Найти питомца" Href="/pets" ShowPaw="true" ShowArrow="true" PawIconUrl="@PawIconUrl" ArrowIconUrl="@ArrowIconUrl" />
+            <HopeButton Text="Помочь приюту" Href="/help" Variant="outline" ShowHeart="true" HeartIconUrl="@HeartIconUrl" />
+        </div>
+    </div>
+</section>
+
+@code {
+    [Parameter] public string ImageUrl { get; set; } = "/images/hero-banner.jpg";
+    [Parameter] public string? ImageSrcSet { get; set; }
+    [Parameter] public string ImageAlt { get; set; } = "Собака и рыжий с белым кот выглядывают из приюта";
+    [Parameter] public string? PawIconUrl { get; set; }
+    [Parameter] public string? HeartIconUrl { get; set; }
+    [Parameter] public string? ArrowIconUrl { get; set; }
+}

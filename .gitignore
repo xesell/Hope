@@ -93,3 +93,4 @@ docker/.env
 ## Local only
 .cursor/
 референцы/
+artifacts/
