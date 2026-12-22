@@ -1,6 +1,8 @@
 @page "/"
+@rendermode InteractiveServer
 @inject HopeCatalogClient Catalog
 @inject HopeAssets Assets
+@inject HopeWhatsApp WhatsApp
 
 <PageTitle>hope.kst — Каждый заслуживает дом</PageTitle>
 
@@ -27,6 +29,8 @@
                      ImageUrl="@pet.ImageUrl"
                      Href="@pet.Href"
                      ShowAdopt="true"
+                     AdoptHref="@WhatsApp.UrlFor(pet.Name, pet.Href)"
+                     MissingContactText="@HopeWhatsApp.MissingContactText"
                      ArrowIconUrl="@Assets.ArrowWhiteUrl"
                      FemaleIconUrl="@Assets.GenderFemaleUrl"
                      MaleIconUrl="@Assets.GenderMaleUrl" />

@@ -1,6 +1,7 @@
 @page "/pets/{Id}"
 @rendermode InteractiveServer
 @inject HopeCatalogClient Catalog
+@inject HopeWhatsApp WhatsApp
 
 <PageTitle>@(pet?.Name ?? "Питомец") — hope.kst</PageTitle>
 
@@ -44,13 +45,13 @@ else if (pet is not null)
                     <h2>Описание</h2>
                     <p>@pet.Story</p>
                 }
-                @if (!string.IsNullOrWhiteSpace(pet.WhatsAppUrl))
+                @if (WhatsApp.UrlFor(pet.Name, $"/pets/{pet.Id}") is { } adoptUrl)
                 {
-                    <p><a class="hope-btn hope-btn--solid" href="@pet.WhatsAppUrl">Написать в WhatsApp</a></p>
+                    <p><a class="hope-btn hope-btn--solid" href="@adoptUrl" target="_blank" rel="noopener noreferrer">Забрать домой</a></p>
                 }
                 else
                 {
-                    <p><a class="hope-btn hope-btn--solid" href="/adopt">Как забрать питомца</a></p>
+                    <p class="hope-admin-hint">@HopeWhatsApp.MissingContactText</p>
                 }
             </div>
         </div>

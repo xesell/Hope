@@ -16,6 +16,7 @@ builder.Services.AddHttpClient("photos");
 builder.Services.AddHttpClient("auth");
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AdminSession>();
+builder.Services.AddScoped<HopeWhatsApp>();
 builder.Services.AddSingleton<HopeAssets>();
 
 var app = builder.Build();

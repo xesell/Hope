@@ -12,17 +12,31 @@
         </span>
         @if (ShowAdopt)
         {
-            <a class="hope-pet__adopt"
-               href="@AdoptLink"
-               aria-label="Забрать домой"
-               title="Забрать домой">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4.5 11.2 12 4.8l7.5 6.4" />
-                    <path d="M7 10.6V19h10v-8.4" />
-                    <path d="M10.2 19v-4.4h3.6V19" />
-                </svg>
-                <span class="hope-pet__adopt-tip" aria-hidden="true">Забрать домой</span>
-            </a>
+            @if (!string.IsNullOrWhiteSpace(AdoptHref))
+            {
+                <a class="hope-pet__adopt"
+                   href="@AdoptHref"
+                   target="_blank"
+                   rel="noopener noreferrer"
+                   aria-label="Забрать домой"
+                   title="Забрать домой">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M4.5 11.2 12 4.8l7.5 6.4" />
+                        <path d="M7 10.6V19h10v-8.4" />
+                        <path d="M10.2 19v-4.4h3.6V19" />
+                    </svg>
+                    <span class="hope-pet__adopt-tip" aria-hidden="true">Забрать домой</span>
+                </a>
+            }
+            else
+            {
+                <button type="button"
+                        class="hope-pet__adopt hope-pet__adopt--missing"
+                        aria-label="@MissingContactText"
+                        title="@MissingContactText">
+                    <span>@MissingContactText</span>
+                </button>
+            }
         }
     </div>
     <div class="hope-pet__body">
@@ -52,11 +66,10 @@
     [Parameter] public string Href { get; set; } = "/pets";
     [Parameter] public bool ShowAdopt { get; set; }
     [Parameter] public string? AdoptHref { get; set; }
+    [Parameter] public string MissingContactText { get; set; } = "Контакт пока не указан";
     [Parameter] public string? ArrowIconUrl { get; set; }
     [Parameter] public string? FemaleIconUrl { get; set; }
     [Parameter] public string? MaleIconUrl { get; set; }
-
-    private string AdoptLink => string.IsNullOrWhiteSpace(AdoptHref) ? Href : AdoptHref;
 
     private string? SexIconUrl => Sex switch
     {
