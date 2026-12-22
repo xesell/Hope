@@ -138,8 +138,8 @@
                 <button class="hope-btn hope-btn--solid" type="submit">Сохранить</button>
                 @if (form.Id is not null)
                 {
-                    <button class="hope-btn hope-btn--ghost" type="button" @onclick="Archive">Уехал домой</button>
-                    <button class="hope-btn hope-btn--ghost" type="button" @onclick="Delete">Удалить</button>
+                    <HopeIconAction Label="Уехал домой" Kind="home" OnClick="Archive" />
+                    <HopeIconAction Label="Удалить" Kind="delete" OnClick="Delete" />
                 }
             </div>
         </form>

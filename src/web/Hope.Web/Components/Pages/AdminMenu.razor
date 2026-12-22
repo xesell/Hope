@@ -47,9 +47,9 @@
                                  FemaleIconUrl="@Assets.GenderFemaleUrl"
                                  MaleIconUrl="@Assets.GenderMaleUrl" />
                         <div class="hope-admin-card__actions">
-                            <a class="hope-btn hope-btn--solid" href="@($"/admin/pets/{pet.Id}")">Редактировать</a>
-                            <button class="hope-btn hope-btn--ghost" type="button" @onclick="() => Archive(pet.Id)">Уехал домой</button>
-                            <button class="hope-btn hope-btn--ghost" type="button" @onclick="() => Delete(pet.Id)">Удалить</button>
+                            <HopeIconAction Label="Редактировать" Kind="edit" Href="@($"/admin/pets/{pet.Id}")" />
+                            <HopeIconAction Label="Уехал домой" Kind="home" OnClick="() => Archive(pet.Id)" />
+                            <HopeIconAction Label="Удалить" Kind="delete" OnClick="() => Delete(pet.Id)" />
                         </div>
                     </article>
                 }
@@ -78,9 +78,9 @@
                                  FemaleIconUrl="@Assets.GenderFemaleUrl"
                                  MaleIconUrl="@Assets.GenderMaleUrl" />
                         <div class="hope-admin-card__actions">
-                            <a class="hope-btn hope-btn--solid" href="@($"/admin/pets/{pet.Id}")">Редактировать</a>
+                            <HopeIconAction Label="Редактировать" Kind="edit" Href="@($"/admin/pets/{pet.Id}")" />
                             <button class="hope-btn hope-btn--ghost" type="button" @onclick="() => Restore(pet.Id)">Вернуть к поиску дома</button>
-                            <button class="hope-btn hope-btn--ghost" type="button" @onclick="() => Delete(pet.Id)">Удалить</button>
+                            <HopeIconAction Label="Удалить" Kind="delete" OnClick="() => Delete(pet.Id)" />
                         </div>
                     </article>
                 }

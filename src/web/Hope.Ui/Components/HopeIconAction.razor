@@ -1,0 +1,37 @@
+@if (!string.IsNullOrWhiteSpace(Href))
+{
+    <a class="hope-icon-action"
+       href="@Href"
+       aria-label="@Label"
+       title="@Label">
+        @Icon
+        <span class="hope-icon-action__label">@Label</span>
+        <span class="hope-icon-action__tip" aria-hidden="true">@Label</span>
+    </a>
+}
+else
+{
+    <button class="hope-icon-action"
+            type="button"
+            aria-label="@Label"
+            title="@Label"
+            @onclick="OnClick">
+        @Icon
+        <span class="hope-icon-action__label">@Label</span>
+        <span class="hope-icon-action__tip" aria-hidden="true">@Label</span>
+    </button>
+}
+
+@code {
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string Kind { get; set; } = "edit";
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    private RenderFragment Icon => Kind switch
+    {
+        "home" => @<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 11.2 12 4.8l7.5 6.4" /><path d="M7 10.6V19h10v-8.4" /><path d="M10.2 19v-4.4h3.6V19" /></svg>,
+        "delete" => @<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.2h14" /><path d="M9.2 7.2V5.6h5.6v1.6" /><path d="M7.4 7.2 8.2 19h7.6l.8-11.8" /><path d="M10.4 10.4v5.4M13.6 10.4v5.4" /></svg>,
+        _ => @<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.8 16.8 15.6 6l2.4 2.4L7.2 19.2H4.8z" /><path d="M13.8 7.8 16.2 10.2" /></svg>
+    };
+}
