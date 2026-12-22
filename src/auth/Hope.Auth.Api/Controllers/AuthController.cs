@@ -44,9 +44,12 @@ public sealed class AuthController(AuthDbContext db, IConfiguration configuratio
         }
 
         var login = request.Login.Trim();
-        var admin = await db.Admins.FirstOrDefaultAsync(x => x.Login == login, cancellationToken);
-        if (admin is null ||
-            _hasher.VerifyHashedPassword(admin, admin.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
+        var expectedLogin = (configuration["Admin:Login"] ?? "").Trim();
+        var expectedPassword = configuration["Admin:Password"] ?? "";
+        var loginMatches = string.Equals(login, expectedLogin, StringComparison.Ordinal);
+        var passwordMatches = expectedPassword.Length > 0 &&
+            string.Equals(request.Password, expectedPassword, StringComparison.Ordinal);
+        if (!loginMatches || !passwordMatches)
         {
             return Unauthorized(new ProblemDetails
             {
@@ -55,9 +58,18 @@ public sealed class AuthController(AuthDbContext db, IConfiguration configuratio
             });
         }
 
+        var admin = await db.Admins.FirstOrDefaultAsync(x => x.Login == login, cancellationToken);
+        var adminId = admin?.Id ?? Guid.Parse("11111111-1111-4111-8111-111111111111");
+        if (admin is not null &&
+            _hasher.VerifyHashedPassword(admin, admin.PasswordHash, request.Password) == PasswordVerificationResult.Failed)
+        {
+            admin.PasswordHash = _hasher.HashPassword(admin, request.Password);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
         return Ok(new LoginResponse
         {
-            AccessToken = HopeJwt.CreateAdminToken(configuration, admin.Id, admin.Login),
+            AccessToken = HopeJwt.CreateAdminToken(configuration, adminId, login),
             ExpiresIn = HopeJwt.AccessTokenSeconds(configuration)
         });
     }

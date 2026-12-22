@@ -68,10 +68,15 @@ public sealed class PetService(CoreDbContext db)
     public async Task<IReadOnlyList<PetListItemResponse>> SearchAsync(
         PetQuery query,
         bool includeArchived,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool archivedOnly = false)
     {
         var pets = db.Pets.AsNoTracking().Include(x => x.Photos).AsQueryable();
-        if (!includeArchived)
+        if (archivedOnly)
+        {
+            pets = pets.Where(x => x.IsArchived);
+        }
+        else if (!includeArchived)
         {
             pets = pets.Where(x => !x.IsArchived);
         }
@@ -126,7 +131,7 @@ public sealed class PetService(CoreDbContext db)
         var pet = await db.Pets.AsNoTracking()
             .Include(x => x.Photos)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
-        if (pet is null || (!includeArchived && pet.IsArchived))
+        if (pet is null || (!includeArchived && pet.IsArchived && pet.Status != PetStatus.FoundHome))
         {
             return ApiResult<PetCardResponse>.NotFound();
         }
@@ -203,9 +208,24 @@ public sealed class PetService(CoreDbContext db)
         }
 
         pet.IsArchived = archived;
+        pet.Status = archived ? PetStatus.FoundHome : PetStatus.LookingForHome;
         pet.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
         return ApiResult<PetCardResponse>.Ok(await CardAsync(pet.Id, cancellationToken));
+    }
+
+    public async Task<ApiResult<PetCardResponse>> DeleteAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var pet = await db.Pets.Include(x => x.Photos).FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        if (pet is null)
+        {
+            return ApiResult<PetCardResponse>.NotFound();
+        }
+
+        db.PetPhotos.RemoveRange(pet.Photos);
+        db.Pets.Remove(pet);
+        await db.SaveChangesAsync(cancellationToken);
+        return ApiResult<PetCardResponse>.Ok(PetMapper.ToCard(pet, null));
     }
 
     public async Task<ApiResult<PetCardResponse>> SetPhotosAsync(

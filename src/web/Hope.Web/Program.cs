@@ -1,5 +1,7 @@
+using System.Net.Http.Json;
 using Hope.Web.Components;
 using Hope.Web.Services;
+using Microsoft.Extensions.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +12,8 @@ builder.Services.Configure<HopeApiOptions>(builder.Configuration.GetSection(Hope
 builder.Services.AddHttpClient<HopeCatalogClient>();
 builder.Services.AddHttpClient<HopeAdminClient>();
 builder.Services.AddHttpClient("photos");
+builder.Services.AddHttpClient("auth");
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<AdminSession>();
 builder.Services.AddSingleton<HopeAssets>();
 
@@ -23,6 +27,54 @@ if (!app.Environment.IsDevelopment())
 
 app.UseStaticFiles();
 app.UseAntiforgery();
+
+app.MapPost("/admin/login", async (
+    HttpContext context,
+    IHttpClientFactory factory,
+    IOptions<HopeApiOptions> options,
+    CancellationToken cancellationToken) =>
+{
+    var form = await context.Request.ReadFormAsync(cancellationToken);
+    var login = form["login"].ToString();
+    var password = form["password"].ToString();
+    if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(password))
+    {
+        return Results.Redirect("/admin?error=wrong");
+    }
+
+    var auth = options.Value.AuthBaseUrl.TrimEnd('/');
+    var client = factory.CreateClient("auth");
+    using var response = await client.PostAsJsonAsync(
+        $"{auth}/api/v1/auth/login",
+        new { login, password },
+        cancellationToken);
+    if (!response.IsSuccessStatusCode)
+    {
+        return Results.Redirect("/admin?error=wrong");
+    }
+
+    var body = await response.Content.ReadFromJsonAsync<LoginCookieResponse>(cancellationToken);
+    if (string.IsNullOrWhiteSpace(body?.AccessToken))
+    {
+        return Results.Redirect("/admin?error=wrong");
+    }
+
+    context.Response.Cookies.Append(AdminSession.CookieName, body.AccessToken, new CookieOptions
+    {
+        HttpOnly = true,
+        IsEssential = true,
+        SameSite = SameSiteMode.Lax,
+        Secure = false,
+        MaxAge = TimeSpan.FromHours(8)
+    });
+    return Results.Redirect("/admin/menu");
+}).DisableAntiforgery();
+
+app.MapGet("/admin/logout", (HttpContext context) =>
+{
+    context.Response.Cookies.Delete(AdminSession.CookieName);
+    return Results.Redirect("/admin");
+});
 
 app.MapGet("/media/{id:guid}", async (
     Guid id,
@@ -49,3 +101,8 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
 app.Run();
+
+file sealed class LoginCookieResponse
+{
+    public string? AccessToken { get; set; }
+}

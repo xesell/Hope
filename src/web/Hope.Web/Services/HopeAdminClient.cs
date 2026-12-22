@@ -5,13 +5,6 @@ using Microsoft.Extensions.Options;
 
 namespace Hope.Web.Services;
 
-public sealed class AdminSession
-{
-    public string? Token { get; set; }
-
-    public bool IsAuthenticated => !string.IsNullOrWhiteSpace(Token);
-}
-
 public sealed class HopeAdminClient(HttpClient http, IOptions<HopeApiOptions> options, AdminSession session)
 {
     private static readonly JsonSerializerOptions Json = new()
@@ -99,6 +92,27 @@ public sealed class HopeAdminClient(HttpClient http, IOptions<HopeApiOptions> op
         return response.IsSuccessStatusCode;
     }
 
+    public async Task<bool> ArchiveAsync(Guid petId, CancellationToken cancellationToken = default)
+    {
+        using var request = Authorized(HttpMethod.Post, $"{Core}/api/v1/admin/pets/{petId}/archive");
+        using var response = await http.SendAsync(request, cancellationToken);
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> RestoreAsync(Guid petId, CancellationToken cancellationToken = default)
+    {
+        using var request = Authorized(HttpMethod.Post, $"{Core}/api/v1/admin/pets/{petId}/restore");
+        using var response = await http.SendAsync(request, cancellationToken);
+        return response.IsSuccessStatusCode;
+    }
+
+    public async Task<bool> DeleteAsync(Guid petId, CancellationToken cancellationToken = default)
+    {
+        using var request = Authorized(HttpMethod.Delete, $"{Core}/api/v1/admin/pets/{petId}");
+        using var response = await http.SendAsync(request, cancellationToken);
+        return response.IsSuccessStatusCode;
+    }
+
     private string Core => options.Value.CoreBaseUrl.TrimEnd('/');
 
     private string Photos => options.Value.PhotosBaseUrl.TrimEnd('/');
@@ -125,7 +139,11 @@ public sealed class AdminPetListItem
     public Guid Id { get; set; }
     public string Name { get; set; } = "";
     public string SpeciesLabel { get; set; } = "";
+    public string Sex { get; set; } = "";
+    public string AgeLabel { get; set; } = "";
+    public string SizeLabel { get; set; } = "";
     public string StatusLabel { get; set; } = "";
+    public Guid? CoverPhotoId { get; set; }
     public bool IsArchived { get; set; }
 }
 

@@ -7,8 +7,9 @@
 
 <PageTitle>@(form.Id is null ? "Новый питомец" : form.Name) — админка hope.kst</PageTitle>
 
+<AdminSessionLoader />
 <section class="hope-page hope-admin">
-    <p><a href="/admin/pets">← К списку</a></p>
+    <p><a href="/admin/menu">← К меню</a></p>
     <h1>@(form.Id is null ? "Новый питомец" : form.Name)</h1>
     @if (!Session.IsAuthenticated)
     {
@@ -131,7 +132,14 @@
             {
                 <p>@notice</p>
             }
-            <button class="hope-btn hope-btn--solid" type="submit">Сохранить</button>
+            <div class="hope-admin-card__actions">
+                <button class="hope-btn hope-btn--solid" type="submit">Сохранить</button>
+                @if (form.Id is not null)
+                {
+                    <button class="hope-btn hope-btn--ghost" type="button" @onclick="Archive">Уехал домой</button>
+                    <button class="hope-btn hope-btn--ghost" type="button" @onclick="Delete">Удалить</button>
+                }
+            </div>
         </form>
     }
 </section>
@@ -147,7 +155,7 @@
     {
         if (!Session.IsAuthenticated)
         {
-            Navigation.NavigateTo("/admin");
+            Navigation.NavigateTo("/admin", forceLoad: true);
             return;
         }
 
@@ -211,5 +219,37 @@
         Navigation.NavigateTo($"/admin/pets/{id}");
         notice = "Сохранено.";
         form.Id = id;
+    }
+
+    private async Task Archive()
+    {
+        if (form.Id is not { } id)
+        {
+            return;
+        }
+
+        if (!await Admin.ArchiveAsync(id))
+        {
+            error = "Не удалось перенести карточку в архив.";
+            return;
+        }
+
+        Navigation.NavigateTo("/admin/menu");
+    }
+
+    private async Task Delete()
+    {
+        if (form.Id is not { } id)
+        {
+            return;
+        }
+
+        if (!await Admin.DeleteAsync(id))
+        {
+            error = "Не удалось удалить карточку.";
+            return;
+        }
+
+        Navigation.NavigateTo("/admin/menu");
     }
 }

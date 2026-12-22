@@ -78,6 +78,34 @@ public sealed class HopeCatalogClient(HttpClient http, IOptions<HopeApiOptions> 
         }
     }
 
+    public async Task<IReadOnlyList<HomePet>> GetFoundPetsAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var core = options.Value.CoreBaseUrl.TrimEnd('/');
+            var pets = await http.GetFromJsonAsync<List<PetListDto>>(
+                $"{core}/api/v1/pets/found",
+                Json,
+                cancellationToken);
+            if (pets is null || pets.Count == 0)
+            {
+                return [];
+            }
+
+            var cards = new List<HomePet>();
+            foreach (var pet in pets)
+            {
+                cards.Add(ToHomePet(pet, pet.StatusLabel, cards.Count));
+            }
+
+            return cards;
+        }
+        catch (Exception)
+        {
+            return [];
+        }
+    }
+
     public async Task<PetPageModel?> GetPetAsync(string id, CancellationToken cancellationToken = default)
     {
         if (HomePet.TryDemo(id, out var demo))
@@ -355,6 +383,7 @@ public sealed class PetListDto
     public string SizeLabel { get; set; } = "";
     public string CoatColor { get; set; } = "";
     public string CoatColorLabel { get; set; } = "";
+    public string StatusLabel { get; set; } = "";
     public Guid? CoverPhotoId { get; set; }
 }
 

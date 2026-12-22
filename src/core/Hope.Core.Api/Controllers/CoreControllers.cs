@@ -32,6 +32,10 @@ public sealed class PetsController(PetService pets) : ControllerBase
         return Ok(await pets.SearchAsync(query, includeArchived: false, cancellationToken));
     }
 
+    [HttpGet("found")]
+    public async Task<ActionResult<IReadOnlyList<PetListItemResponse>>> Found(CancellationToken cancellationToken) =>
+        Ok(await pets.SearchAsync(new PetQuery(null, null, null, null, null, null), includeArchived: true, cancellationToken, archivedOnly: true));
+
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>
         (await pets.GetAsync(id, includeArchived: false, cancellationToken)).ToResult();
@@ -172,6 +176,10 @@ public sealed class AdminPetsController(PetService pets) : ControllerBase
     [HttpPost("{id:guid}/restore")]
     public async Task<IActionResult> Restore(Guid id, CancellationToken cancellationToken) =>
         (await pets.SetArchivedAsync(id, false, cancellationToken)).ToResult();
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken) =>
+        (await pets.DeleteAsync(id, cancellationToken)).ToResult();
 
     [HttpPut("{id:guid}/photos")]
     public async Task<IActionResult> Photos(

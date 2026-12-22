@@ -1,6 +1,4 @@
 @page "/admin"
-@rendermode InteractiveServer
-@inject HopeAdminClient Admin
 @inject AdminSession Session
 @inject NavigationManager Navigation
 
@@ -9,51 +7,35 @@
 <section class="hope-page hope-admin">
     <h1>Админка</h1>
     <p class="hope-page__lead">Войдите с логином и паролем сотрудника.</p>
-    <form class="hope-admin-form" @onsubmit="Submit" @onsubmit:preventDefault="true">
+    @if (showError)
+    {
+        <div class="hope-admin-warning" role="alert">
+            Неверный логин или пароль. Проверьте данные и попробуйте ещё раз.
+        </div>
+    }
+    <form class="hope-admin-form" method="post" action="/admin/login">
         <label>
             Логин
-            <input @bind="login" autocomplete="username" />
+            <input name="login" autocomplete="username" />
         </label>
         <label>
             Пароль
-            <input type="password" @bind="password" autocomplete="current-password" />
+            <input name="password" type="password" autocomplete="current-password" />
         </label>
-        @if (!string.IsNullOrWhiteSpace(error))
-        {
-            <p class="hope-admin-error">@error</p>
-        }
         <button class="hope-btn hope-btn--solid" type="submit">Войти</button>
     </form>
 </section>
 
 @code {
-    private string login = "";
-    private string password = "";
-    private string? error;
+    [SupplyParameterFromQuery(Name = "error")] public string? Error { get; set; }
+
+    private bool showError => string.Equals(Error, "wrong", StringComparison.OrdinalIgnoreCase);
 
     protected override void OnInitialized()
     {
         if (Session.IsAuthenticated)
         {
-            Navigation.NavigateTo("/admin/pets");
+            Navigation.NavigateTo("/admin/menu", forceLoad: true);
         }
-    }
-
-    private async Task Submit()
-    {
-        error = null;
-        if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(password))
-        {
-            error = "Укажите логин и пароль.";
-            return;
-        }
-
-        if (!await Admin.LoginAsync(login.Trim(), password))
-        {
-            error = "Неверный логин или пароль.";
-            return;
-        }
-
-        Navigation.NavigateTo("/admin/pets");
     }
 }

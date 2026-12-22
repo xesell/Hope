@@ -1,0 +1,148 @@
+@page "/admin/menu"
+@page "/admin/pets"
+@rendermode InteractiveServer
+@inject HopeAdminClient Admin
+@inject AdminSession Session
+@inject NavigationManager Navigation
+@inject HopeAssets Assets
+
+<PageTitle>Меню — админка hope.kst</PageTitle>
+
+<AdminSessionLoader />
+<section class="hope-page hope-admin">
+    <div class="hope-admin__head">
+        <h1>Меню администратора</h1>
+        <div class="hope-admin__actions">
+            <a class="hope-btn hope-btn--solid" href="/admin/pets/new">Создать карточку</a>
+            <a class="hope-btn hope-btn--ghost" href="/admin/logout">Выйти</a>
+        </div>
+    </div>
+    @if (!Session.IsAuthenticated)
+    {
+        <p>Нужно войти. <a href="/admin">Перейти ко входу</a></p>
+    }
+    else
+    {
+        <h2>Ищут дом</h2>
+        @if (active.Count == 0)
+        {
+            <p class="hope-empty">Активных карточек нет.</p>
+        }
+        else
+        {
+            <div class="hope-pet-grid">
+                @foreach (var pet in active)
+                {
+                    <article class="hope-admin-card">
+                        <PetCard Name="@pet.Name"
+                                 SpeciesLabel="@pet.SpeciesLabel"
+                                 Sex="@pet.Sex"
+                                 Meta="@Meta(pet)"
+                                 ImageUrl="@Image(pet)"
+                                 Href="@($"/admin/pets/{pet.Id}")"
+                                 HeartIconUrl="@Assets.HeartWhiteUrl"
+                                 ArrowIconUrl="@Assets.ArrowWhiteUrl"
+                                 FemaleIconUrl="@Assets.GenderFemaleUrl"
+                                 MaleIconUrl="@Assets.GenderMaleUrl" />
+                        <div class="hope-admin-card__actions">
+                            <a class="hope-btn hope-btn--solid" href="@($"/admin/pets/{pet.Id}")">Редактировать</a>
+                            <button class="hope-btn hope-btn--ghost" type="button" @onclick="() => Archive(pet.Id)">Уехал домой</button>
+                            <button class="hope-btn hope-btn--ghost" type="button" @onclick="() => Delete(pet.Id)">Удалить</button>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+
+        <h2>Уехал домой</h2>
+        @if (archived.Count == 0)
+        {
+            <p class="hope-empty">В архиве пока никого нет.</p>
+        }
+        else
+        {
+            <div class="hope-pet-grid">
+                @foreach (var pet in archived)
+                {
+                    <article class="hope-admin-card">
+                        <PetCard Name="@pet.Name"
+                                 SpeciesLabel="@pet.SpeciesLabel"
+                                 Sex="@pet.Sex"
+                                 Meta="@Meta(pet)"
+                                 ImageUrl="@Image(pet)"
+                                 Href="@($"/admin/pets/{pet.Id}")"
+                                 HeartIconUrl="@Assets.HeartWhiteUrl"
+                                 ArrowIconUrl="@Assets.ArrowWhiteUrl"
+                                 FemaleIconUrl="@Assets.GenderFemaleUrl"
+                                 MaleIconUrl="@Assets.GenderMaleUrl" />
+                        <div class="hope-admin-card__actions">
+                            <a class="hope-btn hope-btn--solid" href="@($"/admin/pets/{pet.Id}")">Редактировать</a>
+                            <button class="hope-btn hope-btn--ghost" type="button" @onclick="() => Restore(pet.Id)">Вернуть к поиску дома</button>
+                            <button class="hope-btn hope-btn--ghost" type="button" @onclick="() => Delete(pet.Id)">Удалить</button>
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(error))
+        {
+            <div class="hope-admin-warning" role="alert">@error</div>
+        }
+    }
+</section>
+
+@code {
+    private IReadOnlyList<AdminPetListItem> active = [];
+    private IReadOnlyList<AdminPetListItem> archived = [];
+    private string? error;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/admin", forceLoad: true);
+            return;
+        }
+
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            var pets = await Admin.ListPetsAsync();
+            active = pets.Where(x => !x.IsArchived).ToList();
+            archived = pets.Where(x => x.IsArchived).ToList();
+        }
+        catch (Exception)
+        {
+            Session.Token = null;
+            Navigation.NavigateTo("/admin", forceLoad: true);
+        }
+    }
+
+    private async Task Archive(Guid id)
+    {
+        error = await Admin.ArchiveAsync(id) ? null : "Не удалось перенести карточку в архив.";
+        await LoadAsync();
+    }
+
+    private async Task Restore(Guid id)
+    {
+        error = await Admin.RestoreAsync(id) ? null : "Не удалось вернуть карточку.";
+        await LoadAsync();
+    }
+
+    private async Task Delete(Guid id)
+    {
+        error = await Admin.DeleteAsync(id) ? null : "Не удалось удалить карточку.";
+        await LoadAsync();
+    }
+
+    private static string Meta(AdminPetListItem pet) =>
+        string.Join(" · ", new[] { pet.AgeLabel, pet.SizeLabel, pet.StatusLabel }.Where(x => !string.IsNullOrWhiteSpace(x)));
+
+    private static string Image(AdminPetListItem pet) =>
+        pet.CoverPhotoId is { } photoId ? $"/media/{photoId}?thumb=true" : HomePet.FallbackImage(pet.Name, 0);
+}

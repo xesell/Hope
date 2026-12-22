@@ -1,0 +1,40 @@
+@page "/found"
+@inject HopeCatalogClient Catalog
+@inject HopeAssets Assets
+
+<PageTitle>Уехал домой — hope.kst</PageTitle>
+
+<section class="hope-home-pets">
+    <SectionHeading Title="Уехал домой" ShowHeart="true" HeartIconUrl="@Assets.HeartUrl" />
+    @if (pets.Count == 0)
+    {
+        <p class="hope-empty">Пока нет питомцев, которые уехали домой.</p>
+    }
+    else
+    {
+        <div class="hope-pet-grid">
+            @foreach (var pet in pets)
+            {
+                <PetCard Name="@pet.Name"
+                         SpeciesLabel="@pet.SpeciesLabel"
+                         Sex="@pet.Sex"
+                         Meta="@pet.Meta"
+                         ImageUrl="@pet.ImageUrl"
+                         Href="@pet.Href"
+                         HeartIconUrl="@Assets.HeartWhiteUrl"
+                         ArrowIconUrl="@Assets.ArrowWhiteUrl"
+                         FemaleIconUrl="@Assets.GenderFemaleUrl"
+                         MaleIconUrl="@Assets.GenderMaleUrl" />
+            }
+        </div>
+    }
+</section>
+
+@code {
+    private IReadOnlyList<HomePet> pets = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        pets = await Catalog.GetFoundPetsAsync();
+    }
+}

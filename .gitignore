@@ -67,6 +67,7 @@ secrets/
 appsettings.*.local.json
 **/secrets.json
 **/appsettings.Production.json
+docker/auth-appsettings.Production.json
 
 ## Local marketing assets (not for repo)
 маркетинг/

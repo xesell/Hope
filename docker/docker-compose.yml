@@ -52,6 +52,8 @@ services:
       Admin__Password: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
       Seq__ServerUrl: http://seq:5341
       Seq__ApiKey: ${SEQ_API_KEY:-}
+    volumes:
+      - ./auth-appsettings.Production.json:/app/appsettings.Production.json:ro
     ports:
       - "5021:8080"
     depends_on:

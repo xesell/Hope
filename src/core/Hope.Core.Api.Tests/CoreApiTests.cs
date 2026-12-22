@@ -120,8 +120,11 @@ public sealed class CoreApiTests
         var publicCard = await app.CreateClient().GetAsync($"/api/v1/pets/{created.Id}");
         var adminCard = await admin.GetAsync($"/api/v1/admin/pets/{created.Id}");
 
+        var found = await app.CreateClient().GetFromJsonAsync<List<PetListItemResponse>>("/api/v1/pets/found", Json);
         Assert.Empty(publicList!);
-        Assert.Equal(HttpStatusCode.NotFound, publicCard.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, publicCard.StatusCode);
+        Assert.NotNull(found);
+        Assert.Single(found);
         Assert.Equal(HttpStatusCode.OK, adminCard.StatusCode);
 
         var updated = await admin.PutAsJsonAsync($"/api/v1/admin/pets/{created.Id}", new
@@ -163,6 +166,19 @@ public sealed class CoreApiTests
         Assert.Single(filtered);
         Assert.Equal("Буся", filtered[0].Name);
         Assert.Equal("да", card!.HealthProfile.SterilizedLabel);
+    }
+
+    [Fact]
+    public async Task Admin_can_delete_a_pet_card()
+    {
+        await using var app = NewApp();
+        var admin = AdminClient(app);
+        var created = await CreatePet(admin, "Буся", "cat", "female", 10, "small", "lookingForHome");
+        var deleted = await admin.DeleteAsync($"/api/v1/admin/pets/{created.Id}");
+        var missing = await admin.GetAsync($"/api/v1/admin/pets/{created.Id}");
+
+        Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
     }
 
     [Fact]

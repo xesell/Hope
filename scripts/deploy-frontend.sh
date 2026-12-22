@@ -8,6 +8,11 @@ cd "$root"
 
 compose=(docker compose -f docker/docker-compose.yml --env-file docker/.env)
 
+if [ ! -f docker/auth-appsettings.Production.json ]; then
+  echo "Missing docker/auth-appsettings.Production.json with Admin credentials." >&2
+  exit 1
+fi
+
 for svc in auth core photos web; do
   "${compose[@]}" build "$svc"
 done
