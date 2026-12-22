@@ -1,0 +1,84 @@
+@page "/pets/{Id}"
+@rendermode InteractiveServer
+@inject HopeCatalogClient Catalog
+
+<PageTitle>@(pet?.Name ?? "Питомец") — hope.kst</PageTitle>
+
+@if (missing)
+{
+    <PageIntro Title="Питомец не найден" Lead="Такой анкеты нет. Вернитесь в каталог и выберите другого питомца." />
+    <p class="hope-page"><a href="/pets">К каталогу</a></p>
+}
+else if (pet is not null)
+{
+    <section class="hope-page hope-pet-page">
+        <p class="hope-pet-page__back"><a href="/pets">← К каталогу</a></p>
+        <div class="hope-pet-page__layout">
+            <PhotoGallery Photos="@pet.Photos" Alt="@pet.Name" />
+            <div>
+                <h1>@pet.Name</h1>
+                <p class="hope-page__lead">@pet.StatusLabel · @pet.SpeciesLabel · @pet.SexLabel</p>
+                <dl class="hope-facts">
+                    <div><dt>Возраст</dt><dd>@Show(pet.AgeLabel)</dd></div>
+                    <div><dt>Размер</dt><dd>@Show(pet.SizeLabel)</dd></div>
+                    <div><dt>Окрас</dt><dd>@Show(pet.CoatColorLabel)</dd></div>
+                    <div><dt>Порода</dt><dd>@Show(pet.Breed)</dd></div>
+                    <div><dt>Характер</dt><dd>@Show(pet.Character)</dd></div>
+                    <div><dt>Энергичность</dt><dd>@Show(pet.EnergyLevelLabel)</dd></div>
+                    <div><dt>Стерилизован</dt><dd>@Show(pet.SterilizedLabel)</dd></div>
+                    <div><dt>Привит</dt><dd>@Show(pet.VaccinatedLabel)</dd></div>
+                    <div><dt>Дегельминтизация</dt><dd>@Show(pet.DewormedLabel)</dd></div>
+                    <div><dt>Обработка от паразитов</dt><dd>@Show(pet.ParasiteTreatedLabel)</dd></div>
+                    <div><dt>Чип</dt><dd>@Chip(pet)</dd></div>
+                    <div><dt>Болезни</dt><dd>@Show(pet.Diseases)</dd></div>
+                    <div><dt>Здоровье</dt><dd>@Show(pet.Health)</dd></div>
+                    <div><dt>Особые потребности</dt><dd>@Special(pet)</dd></div>
+                    <div><dt>Приучен к дому</dt><dd>@Show(pet.HouseTrainedLabel)</dd></div>
+                    <div><dt>С детьми</dt><dd>@Show(pet.ChildrenLabel)</dd></div>
+                    <div><dt>С другими животными</dt><dd>@Show(pet.OtherAnimalsLabel)</dd></div>
+                    <div><dt>С кошками</dt><dd>@Show(pet.GoodWithCatsLabel)</dd></div>
+                    <div><dt>С собаками</dt><dd>@Show(pet.GoodWithDogsLabel)</dd></div>
+                </dl>
+                @if (!string.IsNullOrWhiteSpace(pet.Story))
+                {
+                    <h2>Описание</h2>
+                    <p>@pet.Story</p>
+                }
+                @if (!string.IsNullOrWhiteSpace(pet.WhatsAppUrl))
+                {
+                    <p><a class="hope-btn hope-btn--solid" href="@pet.WhatsAppUrl">Написать в WhatsApp</a></p>
+                }
+                else
+                {
+                    <p><a class="hope-btn hope-btn--solid" href="/adopt">Как забрать питомца</a></p>
+                }
+            </div>
+        </div>
+    </section>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+
+    private PetPageModel? pet;
+    private bool missing;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        pet = await Catalog.GetPetAsync(Id);
+        missing = pet is null;
+    }
+
+    private static string Show(string? value) =>
+        string.IsNullOrWhiteSpace(value) ? "не указано" : value;
+
+    private static string Chip(PetPageModel pet) =>
+        string.IsNullOrWhiteSpace(pet.MicrochipNumber)
+            ? Show(pet.MicrochippedLabel)
+            : $"{Show(pet.MicrochippedLabel)} · {pet.MicrochipNumber}";
+
+    private static string Special(PetPageModel pet) =>
+        string.IsNullOrWhiteSpace(pet.SpecialNeedsDetails)
+            ? Show(pet.SpecialNeedsLabel)
+            : $"{Show(pet.SpecialNeedsLabel)} · {pet.SpecialNeedsDetails}";
+}

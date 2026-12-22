@@ -24,7 +24,15 @@ if (builder.Configuration.GetValue<bool>("Storage:UseMemory"))
 }
 else
 {
-    builder.Services.AddSingleton<IPhotoObjectStore, S3PhotoObjectStore>();
+    var s3 = builder.Configuration.GetSection(S3Options.SectionName).Get<S3Options>() ?? new S3Options();
+    if (s3.IsConfigured)
+    {
+        builder.Services.AddSingleton<IPhotoObjectStore, S3PhotoObjectStore>();
+    }
+    else
+    {
+        builder.Services.AddSingleton<IPhotoObjectStore, DiskPhotoObjectStore>();
+    }
 }
 
 builder.Services.AddHopeJwtAuthentication(builder.Configuration);

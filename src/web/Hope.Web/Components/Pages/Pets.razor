@@ -1,33 +1,105 @@
 @page "/pets"
+@rendermode InteractiveServer
 @inject HopeCatalogClient Catalog
 @inject HopeAssets Assets
+@inject NavigationManager Navigation
 
 <PageTitle>Наши питомцы — hope.kst</PageTitle>
 
 <section class="hope-home-pets">
     <SectionHeading Title="Наши питомцы" ShowHeart="true" HeartIconUrl="@Assets.HeartUrl" />
-    <div class="hope-pet-grid">
-        @foreach (var pet in pets)
-        {
-            <PetCard Name="@pet.Name"
-                     SpeciesLabel="@pet.SpeciesLabel"
-                     Sex="@pet.Sex"
-                     Meta="@pet.Meta"
-                     ImageUrl="@pet.ImageUrl"
-                     Href="@pet.Href"
-                     HeartIconUrl="@Assets.HeartWhiteUrl"
-                     ArrowIconUrl="@Assets.ArrowWhiteUrl"
-                     FemaleIconUrl="@Assets.GenderFemaleUrl"
-                     MaleIconUrl="@Assets.GenderMaleUrl" />
-        }
-    </div>
+    <form class="hope-filters" @onsubmit="Apply" @onsubmit:preventDefault="true">
+        <label>
+            Вид
+            <select @bind="species">
+                <option value="">Все</option>
+                <option value="dog">Собака</option>
+                <option value="cat">Кошка</option>
+                <option value="other">Другое</option>
+            </select>
+        </label>
+        <label>
+            Пол
+            <select @bind="sex">
+                <option value="">Все</option>
+                <option value="male">Мальчик</option>
+                <option value="female">Девочка</option>
+            </select>
+        </label>
+        <label>
+            Окрас
+            <select @bind="coatColor">
+                <option value="">Все</option>
+                <option value="black">Чёрный</option>
+                <option value="white">Белый</option>
+                <option value="gray">Серый</option>
+                <option value="ginger">Рыжий</option>
+                <option value="brown">Коричневый</option>
+                <option value="cream">Кремовый</option>
+                <option value="spotted">Пятнистый</option>
+                <option value="tricolor">Трёхцветный</option>
+                <option value="other">Другой</option>
+            </select>
+        </label>
+        <button class="hope-btn hope-btn--solid" type="submit">Показать</button>
+    </form>
+    @if (pets.Count == 0)
+    {
+        <p class="hope-empty">По этим фильтрам питомцев нет.</p>
+    }
+    else
+    {
+        <div class="hope-pet-grid">
+            @foreach (var pet in pets)
+            {
+                <PetCard Name="@pet.Name"
+                         SpeciesLabel="@pet.SpeciesLabel"
+                         Sex="@pet.Sex"
+                         Meta="@pet.Meta"
+                         ImageUrl="@pet.ImageUrl"
+                         Href="@pet.Href"
+                         HeartIconUrl="@Assets.HeartWhiteUrl"
+                         ArrowIconUrl="@Assets.ArrowWhiteUrl"
+                         FemaleIconUrl="@Assets.GenderFemaleUrl"
+                         MaleIconUrl="@Assets.GenderMaleUrl" />
+            }
+        </div>
+    }
 </section>
 
 @code {
-    private IReadOnlyList<HomePet> pets = HomePet.Demo;
+    private IReadOnlyList<HomePet> pets = [];
+    private string species = "";
+    private string sex = "";
+    private string coatColor = "";
 
     protected override async Task OnInitializedAsync()
     {
-        pets = await Catalog.GetHomePetsAsync();
+        ReadQuery();
+        await LoadAsync();
+    }
+
+    private async Task Apply()
+    {
+        var query = new Dictionary<string, object?>();
+        if (!string.IsNullOrWhiteSpace(species)) query["species"] = species;
+        if (!string.IsNullOrWhiteSpace(sex)) query["sex"] = sex;
+        if (!string.IsNullOrWhiteSpace(coatColor)) query["coatColor"] = coatColor;
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(query), replace: true);
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        pets = await Catalog.GetCatalogAsync(species, sex, coatColor);
+    }
+
+    private void ReadQuery()
+    {
+        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+        var parsed = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(uri.Query);
+        species = parsed.TryGetValue("species", out var speciesValue) ? speciesValue.ToString() : "";
+        sex = parsed.TryGetValue("sex", out var sexValue) ? sexValue.ToString() : "";
+        coatColor = parsed.TryGetValue("coatColor", out var coatValue) ? coatValue.ToString() : "";
     }
 }

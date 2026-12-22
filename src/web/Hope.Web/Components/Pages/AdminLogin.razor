@@ -1,0 +1,59 @@
+@page "/admin"
+@rendermode InteractiveServer
+@inject HopeAdminClient Admin
+@inject AdminSession Session
+@inject NavigationManager Navigation
+
+<PageTitle>Вход — hope.kst</PageTitle>
+
+<section class="hope-page hope-admin">
+    <h1>Админка</h1>
+    <p class="hope-page__lead">Войдите с логином и паролем сотрудника.</p>
+    <form class="hope-admin-form" @onsubmit="Submit" @onsubmit:preventDefault="true">
+        <label>
+            Логин
+            <input @bind="login" autocomplete="username" />
+        </label>
+        <label>
+            Пароль
+            <input type="password" @bind="password" autocomplete="current-password" />
+        </label>
+        @if (!string.IsNullOrWhiteSpace(error))
+        {
+            <p class="hope-admin-error">@error</p>
+        }
+        <button class="hope-btn hope-btn--solid" type="submit">Войти</button>
+    </form>
+</section>
+
+@code {
+    private string login = "";
+    private string password = "";
+    private string? error;
+
+    protected override void OnInitialized()
+    {
+        if (Session.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/admin/pets");
+        }
+    }
+
+    private async Task Submit()
+    {
+        error = null;
+        if (string.IsNullOrWhiteSpace(login) || string.IsNullOrWhiteSpace(password))
+        {
+            error = "Укажите логин и пароль.";
+            return;
+        }
+
+        if (!await Admin.LoginAsync(login.Trim(), password))
+        {
+            error = "Неверный логин или пароль.";
+            return;
+        }
+
+        Navigation.NavigateTo("/admin/pets");
+    }
+}

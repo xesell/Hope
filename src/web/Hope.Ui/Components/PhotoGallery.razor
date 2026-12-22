@@ -1,0 +1,35 @@
+<div class="hope-gallery">
+    @if (Photos.Count == 0)
+    {
+        <div class="hope-gallery__empty">Фото пока нет</div>
+    }
+    else
+    {
+        <img class="hope-gallery__photo" src="@Photos[index]" alt="@Alt" />
+        @if (Photos.Count > 1)
+        {
+            <button type="button" class="hope-gallery__nav hope-gallery__nav--prev" @onclick="Prev" aria-label="Предыдущее фото">‹</button>
+            <button type="button" class="hope-gallery__nav hope-gallery__nav--next" @onclick="Next" aria-label="Следующее фото">›</button>
+            <p class="hope-gallery__count">@(index + 1) / @Photos.Count</p>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<string> Photos { get; set; } = [];
+    [Parameter] public string Alt { get; set; } = "";
+
+    private int index;
+
+    protected override void OnParametersSet()
+    {
+        if (index >= Photos.Count)
+        {
+            index = 0;
+        }
+    }
+
+    private void Prev() => index = index == 0 ? Photos.Count - 1 : index - 1;
+
+    private void Next() => index = index == Photos.Count - 1 ? 0 : index + 1;
+}

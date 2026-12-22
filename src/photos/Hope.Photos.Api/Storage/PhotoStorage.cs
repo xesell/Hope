@@ -75,6 +75,8 @@ public interface IPhotoObjectStore
 
     Task DeleteAsync(string key, CancellationToken cancellationToken);
 
+    Task<byte[]?> GetAsync(string key, CancellationToken cancellationToken);
+
     string? PresignGet(string key);
 }
 
@@ -132,6 +134,26 @@ public sealed class S3PhotoObjectStore : IPhotoObjectStore, IDisposable
         await _client.DeleteObjectAsync(_options.Bucket.Trim(), key, cancellationToken);
     }
 
+    public async Task<byte[]?> GetAsync(string key, CancellationToken cancellationToken)
+    {
+        if (_client is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            using var response = await _client.GetObjectAsync(_options.Bucket.Trim(), key, cancellationToken);
+            await using var buffer = new MemoryStream();
+            await response.ResponseStream.CopyToAsync(buffer, cancellationToken);
+            return buffer.ToArray();
+        }
+        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
+
     public string? PresignGet(string key)
     {
         if (_client is null)
@@ -151,6 +173,71 @@ public sealed class S3PhotoObjectStore : IPhotoObjectStore, IDisposable
     public void Dispose() => _client?.Dispose();
 }
 
+public sealed class DiskPhotoObjectStore : IPhotoObjectStore
+{
+    private readonly string _root;
+
+    public DiskPhotoObjectStore(IConfiguration configuration)
+    {
+        var configured = configuration["Storage:Root"];
+        _root = string.IsNullOrWhiteSpace(configured)
+            ? Path.Combine(AppContext.BaseDirectory, "photo-data")
+            : configured;
+
+        Directory.CreateDirectory(_root);
+    }
+
+    public bool IsConfigured => true;
+
+    public async Task PutAsync(string key, byte[] body, string contentType, CancellationToken cancellationToken)
+    {
+        var path = Resolve(key);
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        await File.WriteAllBytesAsync(path, body, cancellationToken);
+    }
+
+    public Task DeleteAsync(string key, CancellationToken cancellationToken)
+    {
+        var path = Resolve(key);
+        if (File.Exists(path))
+        {
+            File.Delete(path);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public async Task<byte[]?> GetAsync(string key, CancellationToken cancellationToken)
+    {
+        var path = Resolve(key);
+        return File.Exists(path) ? await File.ReadAllBytesAsync(path, cancellationToken) : null;
+    }
+
+    public string? PresignGet(string key)
+    {
+        var parts = key.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length < 3 || !Guid.TryParse(parts[1], out var id))
+        {
+            return null;
+        }
+
+        return key.EndsWith("thumb.jpg", StringComparison.OrdinalIgnoreCase)
+            ? $"/api/v1/photos/{id}/thumb"
+            : $"/api/v1/photos/{id}/file";
+    }
+
+    private string Resolve(string key)
+    {
+        var relative = key.Replace('\\', '/').TrimStart('/');
+        if (relative.Contains("..", StringComparison.Ordinal) || Path.IsPathRooted(relative))
+        {
+            throw new InvalidOperationException("Invalid photo key.");
+        }
+
+        return Path.Combine(_root, relative.Replace('/', Path.DirectorySeparatorChar));
+    }
+}
+
 public sealed class MemoryPhotoObjectStore : IPhotoObjectStore
 {
     private readonly Dictionary<string, byte[]> _objects = new(StringComparer.Ordinal);
@@ -168,6 +255,9 @@ public sealed class MemoryPhotoObjectStore : IPhotoObjectStore
         _objects.Remove(key);
         return Task.CompletedTask;
     }
+
+    public Task<byte[]?> GetAsync(string key, CancellationToken cancellationToken) =>
+        Task.FromResult(_objects.TryGetValue(key, out var body) ? body : null);
 
     public string? PresignGet(string key) => _objects.ContainsKey(key) ? $"memory://{key}" : null;
 }

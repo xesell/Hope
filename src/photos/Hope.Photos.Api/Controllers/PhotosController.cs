@@ -54,6 +54,14 @@ public sealed class PhotosController(PhotoDbContext db, IPhotoObjectStore store)
         });
     }
 
+    [HttpGet("{id:guid}/file")]
+    public Task<IActionResult> File(Guid id, CancellationToken cancellationToken) =>
+        ServeAsync(id, thumb: false, cancellationToken);
+
+    [HttpGet("{id:guid}/thumb")]
+    public Task<IActionResult> Thumb(Guid id, CancellationToken cancellationToken) =>
+        ServeAsync(id, thumb: true, cancellationToken);
+
     [Authorize(Roles = "Admin")]
     [HttpPost]
     [RequestSizeLimit(10 * 1024 * 1024)]
@@ -149,6 +157,28 @@ public sealed class PhotosController(PhotoDbContext db, IPhotoObjectStore store)
         db.Photos.Remove(photo);
         await db.SaveChangesAsync(cancellationToken);
         return NoContent();
+    }
+
+    private async Task<IActionResult> ServeAsync(Guid id, bool thumb, CancellationToken cancellationToken)
+    {
+        var photo = await db.Photos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+        if (photo is null)
+        {
+            return NotFound(new ProblemDetails { Status = StatusCodes.Status404NotFound, Title = "Не найдено" });
+        }
+
+        if (!store.IsConfigured)
+        {
+            return StatusCode(StatusCodes.Status503ServiceUnavailable, NotConfigured());
+        }
+
+        var bytes = await store.GetAsync(thumb ? photo.ThumbKey : photo.ObjectKey, cancellationToken);
+        if (bytes is null || bytes.Length == 0)
+        {
+            return NotFound(new ProblemDetails { Status = StatusCodes.Status404NotFound, Title = "Не найдено" });
+        }
+
+        return File(bytes, photo.ContentType);
     }
 
     private static ProblemDetails NotConfigured() => new()

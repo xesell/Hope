@@ -1,0 +1,215 @@
+@page "/admin/pets/new"
+@page "/admin/pets/{Id:guid}"
+@rendermode InteractiveServer
+@inject HopeAdminClient Admin
+@inject AdminSession Session
+@inject NavigationManager Navigation
+
+<PageTitle>@(form.Id is null ? "Новый питомец" : form.Name) — админка hope.kst</PageTitle>
+
+<section class="hope-page hope-admin">
+    <p><a href="/admin/pets">← К списку</a></p>
+    <h1>@(form.Id is null ? "Новый питомец" : form.Name)</h1>
+    @if (!Session.IsAuthenticated)
+    {
+        <p>Нужно войти. <a href="/admin">Перейти ко входу</a></p>
+    }
+    else
+    {
+        <form class="hope-admin-form hope-admin-form--wide" @onsubmit="Save" @onsubmit:preventDefault="true">
+            <label>Кличка * <input @bind="form.Name" /></label>
+            <label>Описание <textarea @bind="form.Story" rows="5"></textarea></label>
+            <label>Вид
+                <select @bind="form.Species">
+                    <option value="dog">Собака</option>
+                    <option value="cat">Кошка</option>
+                    <option value="other">Другое</option>
+                </select>
+            </label>
+            <label>Пол
+                <select @bind="form.Sex">
+                    <option value="male">Мальчик</option>
+                    <option value="female">Девочка</option>
+                    <option value="unknown">Не указан</option>
+                </select>
+            </label>
+            <label>Возраст, месяцы <input type="number" min="0" max="360" @bind="form.AgeMonths" /></label>
+            <label>Подпись возраста <input @bind="form.AgeLabel" /></label>
+            <label>Размер
+                <select @bind="form.Size">
+                    <option value="small">Маленький</option>
+                    <option value="medium">Средний</option>
+                    <option value="large">Крупный</option>
+                </select>
+            </label>
+            <label>Окрас
+                <select @bind="form.CoatColor">
+                    <option value="unknown">Не указан</option>
+                    <option value="black">Чёрный</option>
+                    <option value="white">Белый</option>
+                    <option value="gray">Серый</option>
+                    <option value="ginger">Рыжий</option>
+                    <option value="brown">Коричневый</option>
+                    <option value="cream">Кремовый</option>
+                    <option value="spotted">Пятнистый</option>
+                    <option value="tricolor">Трёхцветный</option>
+                    <option value="other">Другой</option>
+                </select>
+            </label>
+            <label>Порода <input @bind="form.Breed" /></label>
+            <label>Статус
+                <select @bind="form.Status">
+                    <option value="lookingForHome">Ищет дом</option>
+                    <option value="reserved">Забронирован</option>
+                    <option value="foundHome">Нашёл дом</option>
+                </select>
+            </label>
+            <label>Характер <textarea @bind="form.Character" rows="3"></textarea></label>
+            <label>Энергичность
+                <select @bind="form.EnergyLevel">
+                    <option value="unknown">Не указана</option>
+                    <option value="low">Спокойный</option>
+                    <option value="medium">Умеренный</option>
+                    <option value="high">Активный</option>
+                </select>
+            </label>
+            <label>Здоровье <textarea @bind="form.Health" rows="3"></textarea></label>
+            <label>Болезни <textarea @bind="form.Diseases" rows="3"></textarea></label>
+            <label>Стерилизован
+                <select @bind="form.Sterilized"><option value="unknown">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select>
+            </label>
+            <label>Привит
+                <select @bind="form.Vaccinated"><option value="unknown">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select>
+            </label>
+            <label>Дегельминтизация
+                <select @bind="form.Dewormed"><option value="unknown">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select>
+            </label>
+            <label>Обработка от паразитов
+                <select @bind="form.ParasiteTreated"><option value="unknown">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select>
+            </label>
+            <label>Чипирован
+                <select @bind="form.Microchipped"><option value="unknown">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select>
+            </label>
+            <label>Номер чипа <input @bind="form.MicrochipNumber" /></label>
+            <label>Особые потребности
+                <select @bind="form.SpecialNeeds"><option value="unknown">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select>
+            </label>
+            <label>Описание особых потребностей <textarea @bind="form.SpecialNeedsDetails" rows="3"></textarea></label>
+            <label>Приучен к дому
+                <select @bind="form.HouseTrained"><option value="unknown">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select>
+            </label>
+            <label>С детьми
+                <select @bind="form.Children"><option value="unknown">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select>
+            </label>
+            <label>С другими животными
+                <select @bind="form.OtherAnimals"><option value="unknown">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select>
+            </label>
+            <label>С кошками
+                <select @bind="form.GoodWithCats"><option value="unknown">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select>
+            </label>
+            <label>С собаками
+                <select @bind="form.GoodWithDogs"><option value="unknown">Не указано</option><option value="yes">Да</option><option value="no">Нет</option></select>
+            </label>
+            <label>
+                Фотографии
+                <InputFile OnChange="Upload" accept="image/jpeg,image/png,image/webp" multiple />
+            </label>
+            @if (form.PhotoIds.Count > 0)
+            {
+                <div class="hope-admin-photos">
+                    @foreach (var photoId in form.PhotoIds)
+                    {
+                        <img src="@($"/media/{photoId}?thumb=true")" alt="" />
+                    }
+                </div>
+            }
+            @if (!string.IsNullOrWhiteSpace(error))
+            {
+                <p class="hope-admin-error">@error</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(notice))
+            {
+                <p>@notice</p>
+            }
+            <button class="hope-btn hope-btn--solid" type="submit">Сохранить</button>
+        </form>
+    }
+</section>
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    private AdminPetForm form = new();
+    private string? error;
+    private string? notice;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Session.IsAuthenticated)
+        {
+            Navigation.NavigateTo("/admin");
+            return;
+        }
+
+        if (Id is { } id)
+        {
+            var loaded = await Admin.GetPetAsync(id);
+            if (loaded is null)
+            {
+                error = "Питомец не найден.";
+                return;
+            }
+
+            form = loaded;
+        }
+    }
+
+    private async Task Upload(InputFileChangeEventArgs args)
+    {
+        error = null;
+        foreach (var file in args.GetMultipleFiles(8))
+        {
+            await using var stream = file.OpenReadStream(10 * 1024 * 1024);
+            using var buffer = new MemoryStream();
+            await stream.CopyToAsync(buffer);
+            buffer.Position = 0;
+            var photoId = await Admin.UploadPhotoAsync(buffer, file.Name, file.ContentType);
+            if (photoId is null)
+            {
+                error = "Не удалось загрузить фото.";
+                return;
+            }
+
+            form.PhotoIds.Add(photoId.Value);
+        }
+
+        notice = "Фото добавлены. Сохраните анкету.";
+    }
+
+    private async Task Save()
+    {
+        error = null;
+        notice = null;
+        if (string.IsNullOrWhiteSpace(form.Name))
+        {
+            error = "Укажите кличку.";
+            return;
+        }
+
+        var id = await Admin.SavePetAsync(form);
+        if (id is null)
+        {
+            error = "Не удалось сохранить анкету.";
+            return;
+        }
+
+        if (form.PhotoIds.Count > 0)
+        {
+            await Admin.SetPhotosAsync(id.Value, form.PhotoIds);
+        }
+
+        Navigation.NavigateTo($"/admin/pets/{id}");
+        notice = "Сохранено.";
+        form.Id = id;
+    }
+}

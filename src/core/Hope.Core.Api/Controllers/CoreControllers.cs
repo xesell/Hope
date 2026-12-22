@@ -17,9 +17,10 @@ public sealed class PetsController(PetService pets) : ControllerBase
         [FromQuery] string? ageGroup,
         [FromQuery] string? size,
         [FromQuery] string? status,
+        [FromQuery] string? coatColor,
         CancellationToken cancellationToken)
     {
-        if (!TryQuery(species, sex, ageGroup, size, status, out var query, out var errors))
+        if (!TryQuery(species, sex, ageGroup, size, status, coatColor, out var query, out var errors))
         {
             return ValidationProblem(new ValidationProblemDetails(errors)
             {
@@ -41,6 +42,7 @@ public sealed class PetsController(PetService pets) : ControllerBase
         string? ageGroup,
         string? size,
         string? status,
+        string? coatColor,
         out PetQuery query,
         out Dictionary<string, string[]> errors)
     {
@@ -50,6 +52,7 @@ public sealed class PetsController(PetService pets) : ControllerBase
         PetAgeGroup? ageValue = null;
         PetSize? sizeValue = null;
         PetStatus? statusValue = null;
+        PetCoatColor? coatValue = null;
 
         if (!string.IsNullOrWhiteSpace(species))
         {
@@ -111,7 +114,19 @@ public sealed class PetsController(PetService pets) : ControllerBase
             }
         }
 
-        query = new PetQuery(speciesValue, sexValue, ageValue, sizeValue, statusValue);
+        if (!string.IsNullOrWhiteSpace(coatColor))
+        {
+            if (!CatalogText.TryCoatColor(coatColor, out var parsed) || parsed == PetCoatColor.Unknown)
+            {
+                errors["coatColor"] = ["Неизвестный окрас."];
+            }
+            else
+            {
+                coatValue = parsed;
+            }
+        }
+
+        query = new PetQuery(speciesValue, sexValue, ageValue, sizeValue, statusValue, coatValue);
         return errors.Count == 0;
     }
 }
@@ -132,7 +147,7 @@ public sealed class AdminPetsController(PetService pets) : ControllerBase
 {
     [HttpGet]
     public async Task<IReadOnlyList<PetListItemResponse>> List(CancellationToken cancellationToken) =>
-        await pets.SearchAsync(new PetQuery(null, null, null, null, null), includeArchived: true, cancellationToken);
+        await pets.SearchAsync(new PetQuery(null, null, null, null, null, null), includeArchived: true, cancellationToken);
 
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken) =>

@@ -41,10 +41,11 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AuthDbContext>();
     await db.Database.EnsureCreatedAsync();
-    if (!await db.Admins.AnyAsync())
+    var hasher = new PasswordHasher<AdminAccount>();
+    var admin = await db.Admins.FirstOrDefaultAsync(x => x.Login == adminLogin);
+    if (admin is null && !await db.Admins.AnyAsync())
     {
-        var hasher = new PasswordHasher<AdminAccount>();
-        var admin = new AdminAccount
+        admin = new AdminAccount
         {
             Id = Guid.NewGuid(),
             Login = adminLogin,
@@ -52,6 +53,13 @@ await using (var scope = app.Services.CreateAsyncScope())
         };
         admin.PasswordHash = hasher.HashPassword(admin, adminPassword);
         db.Admins.Add(admin);
+        await db.SaveChangesAsync();
+    }
+    else if (admin is not null &&
+             adminPassword.Length > 0 &&
+             hasher.VerifyHashedPassword(admin, admin.PasswordHash, adminPassword) == PasswordVerificationResult.Failed)
+    {
+        admin.PasswordHash = hasher.HashPassword(admin, adminPassword);
         await db.SaveChangesAsync();
     }
 }

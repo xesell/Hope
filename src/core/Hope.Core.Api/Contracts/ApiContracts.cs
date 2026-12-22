@@ -25,13 +25,43 @@ public sealed class PetWrite
 
     public string? Size { get; set; }
 
+    public string? CoatColor { get; set; }
+
+    public string? Breed { get; set; }
+
     public string? Character { get; set; }
 
     public string? Health { get; set; }
 
+    public string? Diseases { get; set; }
+
+    public string? Sterilized { get; set; }
+
+    public string? Vaccinated { get; set; }
+
+    public string? Dewormed { get; set; }
+
+    public string? ParasiteTreated { get; set; }
+
+    public string? Microchipped { get; set; }
+
+    public string? MicrochipNumber { get; set; }
+
+    public string? SpecialNeeds { get; set; }
+
+    public string? SpecialNeedsDetails { get; set; }
+
+    public string? HouseTrained { get; set; }
+
     public string? Children { get; set; }
 
     public string? OtherAnimals { get; set; }
+
+    public string? GoodWithCats { get; set; }
+
+    public string? GoodWithDogs { get; set; }
+
+    public string? EnergyLevel { get; set; }
 
     public string? Story { get; set; }
 
@@ -58,6 +88,53 @@ public sealed class CompatibilityResponse
     public Compatibility OtherAnimals { get; set; }
 
     public string OtherAnimalsLabel { get; set; } = "";
+
+    public Compatibility GoodWithCats { get; set; }
+
+    public string GoodWithCatsLabel { get; set; } = "";
+
+    public Compatibility GoodWithDogs { get; set; }
+
+    public string GoodWithDogsLabel { get; set; } = "";
+
+    public Compatibility HouseTrained { get; set; }
+
+    public string HouseTrainedLabel { get; set; } = "";
+}
+
+public sealed class HealthProfileResponse
+{
+    public Compatibility Sterilized { get; set; }
+
+    public string SterilizedLabel { get; set; } = "";
+
+    public Compatibility Vaccinated { get; set; }
+
+    public string VaccinatedLabel { get; set; } = "";
+
+    public Compatibility Dewormed { get; set; }
+
+    public string DewormedLabel { get; set; } = "";
+
+    public Compatibility ParasiteTreated { get; set; }
+
+    public string ParasiteTreatedLabel { get; set; } = "";
+
+    public Compatibility Microchipped { get; set; }
+
+    public string MicrochippedLabel { get; set; } = "";
+
+    public string MicrochipNumber { get; set; } = "";
+
+    public Compatibility SpecialNeeds { get; set; }
+
+    public string SpecialNeedsLabel { get; set; } = "";
+
+    public string SpecialNeedsDetails { get; set; } = "";
+
+    public string Diseases { get; set; } = "";
+
+    public string Health { get; set; } = "";
 }
 
 public sealed class AdoptionInquiryResponse
@@ -93,6 +170,12 @@ public class PetListItemResponse
 
     public string SizeLabel { get; set; } = "";
 
+    public PetCoatColor CoatColor { get; set; }
+
+    public string CoatColorLabel { get; set; } = "";
+
+    public string Breed { get; set; } = "";
+
     public PetStatus Status { get; set; }
 
     public string StatusLabel { get; set; } = "";
@@ -110,7 +193,13 @@ public sealed class PetCardResponse : PetListItemResponse
 
     public string Story { get; set; } = "";
 
+    public PetEnergy EnergyLevel { get; set; }
+
+    public string EnergyLevelLabel { get; set; } = "";
+
     public CompatibilityResponse Compatibility { get; set; } = new();
+
+    public HealthProfileResponse HealthProfile { get; set; } = new();
 
     public List<PhotoRefResponse> Photos { get; set; } = [];
 

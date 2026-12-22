@@ -43,6 +43,28 @@ public enum Compatibility
     No
 }
 
+public enum PetCoatColor
+{
+    Unknown,
+    Black,
+    White,
+    Gray,
+    Ginger,
+    Brown,
+    Cream,
+    Spotted,
+    Tricolor,
+    Other
+}
+
+public enum PetEnergy
+{
+    Unknown,
+    Low,
+    Medium,
+    High
+}
+
 public static class AgeGroups
 {
     public const int YoungFromMonths = 6;
@@ -115,6 +137,28 @@ public static class CatalogText
         _ => "не указано"
     };
 
+    public static string CoatColorLabel(PetCoatColor color) => color switch
+    {
+        PetCoatColor.Black => "чёрный",
+        PetCoatColor.White => "белый",
+        PetCoatColor.Gray => "серый",
+        PetCoatColor.Ginger => "рыжий",
+        PetCoatColor.Brown => "коричневый",
+        PetCoatColor.Cream => "кремовый",
+        PetCoatColor.Spotted => "пятнистый",
+        PetCoatColor.Tricolor => "трёхцветный",
+        PetCoatColor.Other => "другой",
+        _ => "не указан"
+    };
+
+    public static string EnergyLabel(PetEnergy energy) => energy switch
+    {
+        PetEnergy.Low => "спокойный",
+        PetEnergy.Medium => "умеренный",
+        PetEnergy.High => "активный",
+        _ => "не указан"
+    };
+
     public static bool TrySpecies(string? text, out PetSpecies species) =>
         Try(text, MapSpecies, out species);
 
@@ -139,6 +183,28 @@ public static class CatalogText
         }
 
         return Try(text, MapCompatibility, out value);
+    }
+
+    public static bool TryCoatColor(string? text, out PetCoatColor color)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            color = PetCoatColor.Unknown;
+            return true;
+        }
+
+        return Try(text, MapCoatColor, out color);
+    }
+
+    public static bool TryEnergy(string? text, out PetEnergy energy)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            energy = PetEnergy.Unknown;
+            return true;
+        }
+
+        return Try(text, MapEnergy, out energy);
     }
 
     public static string AdoptionMessage(string petName) =>
@@ -222,6 +288,30 @@ public static class CatalogText
         "yes" or "да" or "true" => Compatibility.Yes,
         "no" or "нет" or "false" => Compatibility.No,
         "unknown" or "неуказано" => Compatibility.Unknown,
+        _ => null
+    };
+
+    private static PetCoatColor? MapCoatColor(string key) => key switch
+    {
+        "black" or "черный" or "чёрный" => PetCoatColor.Black,
+        "white" or "белый" => PetCoatColor.White,
+        "gray" or "grey" or "серый" => PetCoatColor.Gray,
+        "ginger" or "red" or "рыжий" or "оранжевый" => PetCoatColor.Ginger,
+        "brown" or "коричневый" => PetCoatColor.Brown,
+        "cream" or "кремовый" or "бежевый" => PetCoatColor.Cream,
+        "spotted" or "пятнистый" or "пестрый" or "пёстрый" => PetCoatColor.Spotted,
+        "tricolor" or "трехцветный" or "трёхцветный" => PetCoatColor.Tricolor,
+        "other" or "другой" => PetCoatColor.Other,
+        "unknown" or "неуказан" => PetCoatColor.Unknown,
+        _ => null
+    };
+
+    private static PetEnergy? MapEnergy(string key) => key switch
+    {
+        "low" or "спокойный" or "низкий" => PetEnergy.Low,
+        "medium" or "умеренный" or "средний" => PetEnergy.Medium,
+        "high" or "активный" or "высокий" => PetEnergy.High,
+        "unknown" or "неуказан" => PetEnergy.Unknown,
         _ => null
     };
 }

@@ -28,6 +28,10 @@ WORKDIR /app
 ENV ASPNETCORE_URLS=http://+:8080
 EXPOSE 8080
 
+USER root
+RUN mkdir -p /data/photos && chown -R app:app /data/photos
 COPY --from=build /app/publish .
+RUN chown -R app:app /app
+USER app
 
 ENTRYPOINT ["/app/entrypoint.sh"]

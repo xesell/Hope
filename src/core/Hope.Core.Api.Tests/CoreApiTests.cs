@@ -144,6 +144,28 @@ public sealed class CoreApiTests
     }
 
     [Fact]
+    public async Task Catalog_filters_coat_color_and_name_only_create_is_allowed()
+    {
+        await using var app = NewApp();
+        var admin = AdminClient(app);
+        var named = await admin.PostAsJsonAsync("/api/v1/admin/pets", new { name = "Буся", coatColor = "ginger", sterilized = "yes" });
+        var created = await named.Content.ReadFromJsonAsync<PetCardResponse>(Json);
+        await CreatePet(admin, "Шарик", "dog", "male", 14, "medium", "lookingForHome");
+
+        var filtered = await app.CreateClient().GetFromJsonAsync<List<PetListItemResponse>>("/api/v1/pets?coatColor=рыжий", Json);
+        var card = await app.CreateClient().GetFromJsonAsync<PetCardResponse>($"/api/v1/pets/{created!.Id}", Json);
+
+        Assert.Equal(HttpStatusCode.Created, named.StatusCode);
+        Assert.Equal("Буся", created.Name);
+        Assert.Equal("рыжий", created.CoatColorLabel);
+        Assert.Equal("да", created.HealthProfile.SterilizedLabel);
+        Assert.NotNull(filtered);
+        Assert.Single(filtered);
+        Assert.Equal("Буся", filtered[0].Name);
+        Assert.Equal("да", card!.HealthProfile.SterilizedLabel);
+    }
+
+    [Fact]
     public async Task Public_reads_need_no_login_and_admin_writes_need_admin_token()
     {
         await using var app = NewApp();

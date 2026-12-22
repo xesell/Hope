@@ -36,6 +36,12 @@ await using (var scope = app.Services.CreateAsyncScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<CoreDbContext>();
     await db.Database.EnsureCreatedAsync();
+    if (!db.Database.IsInMemory())
+    {
+        await CoreSchema.EnsurePetColumnsAsync(db);
+        await PetSeed.EnsureAsync(db);
+    }
+
     await ShelterSeed.EnsureAsync(db);
 }
 

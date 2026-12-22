@@ -19,13 +19,43 @@ public sealed class Pet
 
     public PetSize Size { get; set; }
 
+    public PetCoatColor CoatColor { get; set; }
+
+    public string Breed { get; set; } = "";
+
     public string Character { get; set; } = "";
 
     public string Health { get; set; } = "";
 
+    public string Diseases { get; set; } = "";
+
+    public Compatibility Sterilized { get; set; }
+
+    public Compatibility Vaccinated { get; set; }
+
+    public Compatibility Dewormed { get; set; }
+
+    public Compatibility ParasiteTreated { get; set; }
+
+    public Compatibility Microchipped { get; set; }
+
+    public string MicrochipNumber { get; set; } = "";
+
+    public Compatibility SpecialNeeds { get; set; }
+
+    public string SpecialNeedsDetails { get; set; } = "";
+
+    public Compatibility HouseTrained { get; set; }
+
     public Compatibility Children { get; set; }
 
     public Compatibility OtherAnimals { get; set; }
+
+    public Compatibility GoodWithCats { get; set; }
+
+    public Compatibility GoodWithDogs { get; set; }
+
+    public PetEnergy EnergyLevel { get; set; }
 
     public string Story { get; set; } = "";
 
@@ -130,15 +160,31 @@ public sealed class CoreDbContext(DbContextOptions<CoreDbContext> options) : DbC
             entity.ToTable("pets");
             entity.Property(x => x.Name).HasMaxLength(80).IsRequired();
             entity.Property(x => x.AgeLabel).HasMaxLength(80);
+            entity.Property(x => x.Breed).HasMaxLength(80);
             entity.Property(x => x.Character).HasMaxLength(2000);
             entity.Property(x => x.Health).HasMaxLength(2000);
+            entity.Property(x => x.Diseases).HasMaxLength(2000);
+            entity.Property(x => x.MicrochipNumber).HasMaxLength(40);
+            entity.Property(x => x.SpecialNeedsDetails).HasMaxLength(2000);
             entity.Property(x => x.Story).HasMaxLength(8000);
             entity.Property(x => x.Species).HasConversion<string>().HasMaxLength(32);
             entity.Property(x => x.Sex).HasConversion<string>().HasMaxLength(32);
             entity.Property(x => x.Size).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.CoatColor).HasConversion<string>().HasMaxLength(32);
             entity.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.EnergyLevel).HasConversion<string>().HasMaxLength(32);
             entity.Property(x => x.Children).HasConversion<string>().HasMaxLength(32);
             entity.Property(x => x.OtherAnimals).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.GoodWithCats).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.GoodWithDogs).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.Sterilized).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.Vaccinated).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.Dewormed).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.ParasiteTreated).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.Microchipped).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.SpecialNeeds).HasConversion<string>().HasMaxLength(32);
+            entity.Property(x => x.HouseTrained).HasConversion<string>().HasMaxLength(32);
+            entity.HasIndex(x => x.CoatColor);
             entity.HasIndex(x => x.IsArchived);
             entity.HasMany(x => x.Photos)
                 .WithOne()

@@ -78,6 +78,8 @@ marketing/
 ## Local dev uploads (Masters profile photos)
 uploads/
 **/uploads/
+photo-data/
+**/photo-data/
 
 ## Logs & temp
 *.log

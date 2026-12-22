@@ -106,8 +106,11 @@ services:
       S3__SecretKey: ${S3_SECRET_KEY:-}
       S3__Region: ${S3_REGION:-us-east-1}
       S3__ForcePathStyle: ${S3_FORCE_PATH_STYLE:-true}
+      Storage__Root: /data/photos
     ports:
       - "5023:8080"
+    volumes:
+      - hope_photo_data:/data/photos
     depends_on:
       postgres:
         condition: service_healthy
@@ -126,9 +129,12 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       HopeApi__CoreBaseUrl: http://core:8080
       HopeApi__PhotosBaseUrl: http://photos:8080
+      HopeApi__AuthBaseUrl: http://auth:8080
     ports:
       - "5020:8080"
     depends_on:
+      auth:
+        condition: service_started
       core:
         condition: service_started
       photos:
@@ -138,3 +144,4 @@ services:
 volumes:
   hope_pg_data:
   hope_seq_data:
+  hope_photo_data:

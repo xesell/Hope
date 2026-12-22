@@ -60,7 +60,8 @@ public sealed record PetQuery(
     PetSex? Sex,
     PetAgeGroup? AgeGroup,
     PetSize? Size,
-    PetStatus? Status);
+    PetStatus? Status,
+    PetCoatColor? CoatColor);
 
 public sealed class PetService(CoreDbContext db)
 {
@@ -93,6 +94,11 @@ public sealed class PetService(CoreDbContext db)
         if (query.Status is { } status)
         {
             pets = pets.Where(x => x.Status == status);
+        }
+
+        if (query.CoatColor is { } coatColor)
+        {
+            pets = pets.Where(x => x.CoatColor == coatColor);
         }
 
         if (query.AgeGroup is { } ageGroup)
@@ -299,6 +305,9 @@ file static class PetMapper
             AgeGroupLabel = AgeGroups.Label(group),
             Size = pet.Size,
             SizeLabel = CatalogText.SizeLabel(pet.Size),
+            CoatColor = pet.CoatColor,
+            CoatColorLabel = CatalogText.CoatColorLabel(pet.CoatColor),
+            Breed = pet.Breed,
             Status = pet.Status,
             StatusLabel = CatalogText.StatusLabel(pet.Status),
             CoverPhotoId = cover,
@@ -324,6 +333,9 @@ file static class PetMapper
             AgeGroupLabel = list.AgeGroupLabel,
             Size = list.Size,
             SizeLabel = list.SizeLabel,
+            CoatColor = list.CoatColor,
+            CoatColorLabel = list.CoatColorLabel,
+            Breed = list.Breed,
             Status = list.Status,
             StatusLabel = list.StatusLabel,
             CoverPhotoId = list.CoverPhotoId,
@@ -331,12 +343,39 @@ file static class PetMapper
             Character = pet.Character,
             Health = pet.Health,
             Story = pet.Story,
+            EnergyLevel = pet.EnergyLevel,
+            EnergyLevelLabel = CatalogText.EnergyLabel(pet.EnergyLevel),
             Compatibility = new CompatibilityResponse
             {
                 Children = pet.Children,
                 ChildrenLabel = CatalogText.CompatibilityLabel(pet.Children),
                 OtherAnimals = pet.OtherAnimals,
-                OtherAnimalsLabel = CatalogText.CompatibilityLabel(pet.OtherAnimals)
+                OtherAnimalsLabel = CatalogText.CompatibilityLabel(pet.OtherAnimals),
+                GoodWithCats = pet.GoodWithCats,
+                GoodWithCatsLabel = CatalogText.CompatibilityLabel(pet.GoodWithCats),
+                GoodWithDogs = pet.GoodWithDogs,
+                GoodWithDogsLabel = CatalogText.CompatibilityLabel(pet.GoodWithDogs),
+                HouseTrained = pet.HouseTrained,
+                HouseTrainedLabel = CatalogText.CompatibilityLabel(pet.HouseTrained)
+            },
+            HealthProfile = new HealthProfileResponse
+            {
+                Sterilized = pet.Sterilized,
+                SterilizedLabel = CatalogText.CompatibilityLabel(pet.Sterilized),
+                Vaccinated = pet.Vaccinated,
+                VaccinatedLabel = CatalogText.CompatibilityLabel(pet.Vaccinated),
+                Dewormed = pet.Dewormed,
+                DewormedLabel = CatalogText.CompatibilityLabel(pet.Dewormed),
+                ParasiteTreated = pet.ParasiteTreated,
+                ParasiteTreatedLabel = CatalogText.CompatibilityLabel(pet.ParasiteTreated),
+                Microchipped = pet.Microchipped,
+                MicrochippedLabel = CatalogText.CompatibilityLabel(pet.Microchipped),
+                MicrochipNumber = pet.MicrochipNumber,
+                SpecialNeeds = pet.SpecialNeeds,
+                SpecialNeedsLabel = CatalogText.CompatibilityLabel(pet.SpecialNeeds),
+                SpecialNeedsDetails = pet.SpecialNeedsDetails,
+                Diseases = pet.Diseases,
+                Health = pet.Health
             },
             Photos = pet.Photos
                 .OrderBy(x => x.SortOrder)
@@ -364,17 +403,20 @@ file static class PetMapper
             errors["name"] = ["Укажите кличку, не длиннее 80 символов."];
         }
 
-        if (!CatalogText.TrySpecies(request.Species, out var species))
+        var species = PetSpecies.Other;
+        if (!string.IsNullOrWhiteSpace(request.Species) && !CatalogText.TrySpecies(request.Species, out species))
         {
             errors["species"] = ["Укажите вид: cat, dog или other."];
         }
 
-        if (!CatalogText.TrySex(request.Sex, out var sex))
+        var sex = PetSex.Unknown;
+        if (!string.IsNullOrWhiteSpace(request.Sex) && !CatalogText.TrySex(request.Sex, out sex))
         {
             errors["sex"] = ["Укажите пол: male, female или unknown."];
         }
 
-        if (request.AgeMonths is null or < 0 or > 360)
+        var ageMonths = request.AgeMonths ?? 0;
+        if (ageMonths is < 0 or > 360)
         {
             errors["ageMonths"] = ["Возраст указывается в месяцах от 0 до 360."];
         }
@@ -384,9 +426,20 @@ file static class PetMapper
             errors["ageLabel"] = ["Подпись возраста не длиннее 80 символов."];
         }
 
-        if (!CatalogText.TrySize(request.Size, out var size))
+        var size = PetSize.Medium;
+        if (!string.IsNullOrWhiteSpace(request.Size) && !CatalogText.TrySize(request.Size, out size))
         {
             errors["size"] = ["Укажите размер: small, medium или large."];
+        }
+
+        if (!CatalogText.TryCoatColor(request.CoatColor, out var coatColor))
+        {
+            errors["coatColor"] = ["Укажите окрас: black, white, gray, ginger, brown, cream, spotted, tricolor или other."];
+        }
+
+        if ((request.Breed ?? "").Trim().Length > 80)
+        {
+            errors["breed"] = ["Порода не длиннее 80 символов."];
         }
 
         if ((request.Character ?? "").Trim().Length > 2000)
@@ -399,12 +452,28 @@ file static class PetMapper
             errors["health"] = ["Здоровье не длиннее 2000 символов."];
         }
 
+        if ((request.Diseases ?? "").Trim().Length > 2000)
+        {
+            errors["diseases"] = ["Болезни не длиннее 2000 символов."];
+        }
+
+        if ((request.MicrochipNumber ?? "").Trim().Length > 40)
+        {
+            errors["microchipNumber"] = ["Номер чипа не длиннее 40 символов."];
+        }
+
+        if ((request.SpecialNeedsDetails ?? "").Trim().Length > 2000)
+        {
+            errors["specialNeedsDetails"] = ["Особые потребности не длиннее 2000 символов."];
+        }
+
         if ((request.Story ?? "").Trim().Length > 8000)
         {
             errors["story"] = ["История не длиннее 8000 символов."];
         }
 
-        if (!CatalogText.TryStatus(request.Status, out var status))
+        var status = PetStatus.LookingForHome;
+        if (!string.IsNullOrWhiteSpace(request.Status) && !CatalogText.TryStatus(request.Status, out status))
         {
             errors["status"] = ["Укажите статус: lookingForHome, reserved или foundHome."];
         }
@@ -417,6 +486,56 @@ file static class PetMapper
         if (!CatalogText.TryCompatibility(request.OtherAnimals, out var otherAnimals))
         {
             errors["otherAnimals"] = ["Совместимость с другими животными: yes, no или unknown."];
+        }
+
+        if (!CatalogText.TryCompatibility(request.GoodWithCats, out var goodWithCats))
+        {
+            errors["goodWithCats"] = ["Совместимость с кошками: yes, no или unknown."];
+        }
+
+        if (!CatalogText.TryCompatibility(request.GoodWithDogs, out var goodWithDogs))
+        {
+            errors["goodWithDogs"] = ["Совместимость с собаками: yes, no или unknown."];
+        }
+
+        if (!CatalogText.TryCompatibility(request.HouseTrained, out var houseTrained))
+        {
+            errors["houseTrained"] = ["Приучен к лотку или выгулу: yes, no или unknown."];
+        }
+
+        if (!CatalogText.TryCompatibility(request.Sterilized, out var sterilized))
+        {
+            errors["sterilized"] = ["Стерилизация: yes, no или unknown."];
+        }
+
+        if (!CatalogText.TryCompatibility(request.Vaccinated, out var vaccinated))
+        {
+            errors["vaccinated"] = ["Вакцинация: yes, no или unknown."];
+        }
+
+        if (!CatalogText.TryCompatibility(request.Dewormed, out var dewormed))
+        {
+            errors["dewormed"] = ["Дегельминтизация: yes, no или unknown."];
+        }
+
+        if (!CatalogText.TryCompatibility(request.ParasiteTreated, out var parasiteTreated))
+        {
+            errors["parasiteTreated"] = ["Обработка от паразитов: yes, no или unknown."];
+        }
+
+        if (!CatalogText.TryCompatibility(request.Microchipped, out var microchipped))
+        {
+            errors["microchipped"] = ["Чипирование: yes, no или unknown."];
+        }
+
+        if (!CatalogText.TryCompatibility(request.SpecialNeeds, out var specialNeeds))
+        {
+            errors["specialNeeds"] = ["Особые потребности: yes, no или unknown."];
+        }
+
+        if (!CatalogText.TryEnergy(request.EnergyLevel, out var energyLevel))
+        {
+            errors["energyLevel"] = ["Энергичность: low, medium, high или unknown."];
         }
 
         List<PetPhotoRef>? photos = null;
@@ -437,13 +556,28 @@ file static class PetMapper
             request.Name!.Trim(),
             species,
             sex,
-            request.AgeMonths!.Value,
+            ageMonths,
             (request.AgeLabel ?? "").Trim(),
             size,
+            coatColor,
+            (request.Breed ?? "").Trim(),
             (request.Character ?? "").Trim(),
             (request.Health ?? "").Trim(),
+            (request.Diseases ?? "").Trim(),
+            sterilized,
+            vaccinated,
+            dewormed,
+            parasiteTreated,
+            microchipped,
+            (request.MicrochipNumber ?? "").Trim(),
+            specialNeeds,
+            (request.SpecialNeedsDetails ?? "").Trim(),
+            houseTrained,
             children,
             otherAnimals,
+            goodWithCats,
+            goodWithDogs,
+            energyLevel,
             (request.Story ?? "").Trim(),
             status,
             photos);
@@ -495,10 +629,25 @@ file static class PetMapper
         pet.AgeMonths = bound.AgeMonths;
         pet.AgeLabel = bound.AgeLabel;
         pet.Size = bound.Size;
+        pet.CoatColor = bound.CoatColor;
+        pet.Breed = bound.Breed;
         pet.Character = bound.Character;
         pet.Health = bound.Health;
+        pet.Diseases = bound.Diseases;
+        pet.Sterilized = bound.Sterilized;
+        pet.Vaccinated = bound.Vaccinated;
+        pet.Dewormed = bound.Dewormed;
+        pet.ParasiteTreated = bound.ParasiteTreated;
+        pet.Microchipped = bound.Microchipped;
+        pet.MicrochipNumber = bound.MicrochipNumber;
+        pet.SpecialNeeds = bound.SpecialNeeds;
+        pet.SpecialNeedsDetails = bound.SpecialNeedsDetails;
+        pet.HouseTrained = bound.HouseTrained;
         pet.Children = bound.Children;
         pet.OtherAnimals = bound.OtherAnimals;
+        pet.GoodWithCats = bound.GoodWithCats;
+        pet.GoodWithDogs = bound.GoodWithDogs;
+        pet.EnergyLevel = bound.EnergyLevel;
         pet.Story = bound.Story;
         pet.Status = bound.Status;
     }
@@ -525,10 +674,25 @@ file sealed record BoundPet(
     int AgeMonths,
     string AgeLabel,
     PetSize Size,
+    PetCoatColor CoatColor,
+    string Breed,
     string Character,
     string Health,
+    string Diseases,
+    Compatibility Sterilized,
+    Compatibility Vaccinated,
+    Compatibility Dewormed,
+    Compatibility ParasiteTreated,
+    Compatibility Microchipped,
+    string MicrochipNumber,
+    Compatibility SpecialNeeds,
+    string SpecialNeedsDetails,
+    Compatibility HouseTrained,
     Compatibility Children,
     Compatibility OtherAnimals,
+    Compatibility GoodWithCats,
+    Compatibility GoodWithDogs,
+    PetEnergy EnergyLevel,
     string Story,
     PetStatus Status,
     List<PetPhotoRef>? Photos);
