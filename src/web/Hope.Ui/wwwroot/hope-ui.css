@@ -116,6 +116,42 @@ a { color: inherit; text-decoration: none; }
     color: var(--hope-olive-dark);
 }
 
+.hope-header__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.hope-header__admin {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 255, 255, 0.72);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.hope-header__admin svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hope-header__admin:hover,
+.hope-header__admin:focus-visible {
+    background: var(--hope-olive);
+    border-color: var(--hope-olive);
+    outline: none;
+}
+
 .hope-hero {
     position: relative;
     min-height: 640px;
@@ -801,8 +837,9 @@ a { color: inherit; text-decoration: none; }
         width: min(1180px, calc(100% - 28px));
     }
 
-    .hope-header__inner { grid-template-columns: 1fr; }
-    .hope-header .hope-btn { width: 100%; }
+    .hope-header__inner { grid-template-columns: 1fr auto; }
+    .hope-header .hope-btn { width: auto; }
+    .hope-header__admin { display: grid; }
     .hope-nav {
         display: grid;
         grid-template-columns: 1fr 1fr;
