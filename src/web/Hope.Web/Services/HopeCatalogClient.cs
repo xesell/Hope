@@ -58,9 +58,9 @@ public sealed class HopeCatalogClient(HttpClient http, IOptions<HopeApiOptions> 
                 Json,
                 cancellationToken);
 
-            if (pets is null || pets.Count == 0)
+            if (pets is null)
             {
-                return FilterDemo(species, sex, coatColor);
+                return [];
             }
 
             var cards = new List<HomePet>();
@@ -74,7 +74,7 @@ public sealed class HopeCatalogClient(HttpClient http, IOptions<HopeApiOptions> 
         }
         catch (Exception)
         {
-            return FilterDemo(species, sex, coatColor);
+            return [];
         }
     }
 
@@ -182,17 +182,6 @@ public sealed class HopeCatalogClient(HttpClient http, IOptions<HopeApiOptions> 
             $"/pets/{pet.Id}",
             pet.Species,
             pet.CoatColor);
-
-    private static IReadOnlyList<HomePet> FilterDemo(string? species, string? sex, string? coatColor) =>
-        HomePet.Demo.Where(pet =>
-                Matches(pet.Species, species) &&
-                Matches(pet.Sex, sex) &&
-                Matches(pet.CoatColor, coatColor))
-            .ToList();
-
-    private static bool Matches(string value, string? filter) =>
-        string.IsNullOrWhiteSpace(filter) ||
-        string.Equals(value, filter, StringComparison.OrdinalIgnoreCase);
 
     private static string BuildMeta(PetListDto pet, string? character)
     {

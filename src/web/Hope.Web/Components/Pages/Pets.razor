@@ -9,10 +9,10 @@
 
 <section class="hope-home-pets">
     <SectionHeading Title="Наши питомцы" ShowHeart="true" HeartIconUrl="@Assets.HeartUrl" />
-    <form class="hope-filters" @onsubmit="Apply" @onsubmit:preventDefault="true">
+    <div class="hope-filters">
         <label>
             Вид
-            <select @bind="species">
+            <select @bind="species" @bind:after="Apply">
                 <option value="">Все</option>
                 <option value="dog">Собака</option>
                 <option value="cat">Кошка</option>
@@ -21,7 +21,7 @@
         </label>
         <label>
             Пол
-            <select @bind="sex">
+            <select @bind="sex" @bind:after="Apply">
                 <option value="">Все</option>
                 <option value="male">Мальчик</option>
                 <option value="female">Девочка</option>
@@ -29,7 +29,7 @@
         </label>
         <label>
             Окрас
-            <select @bind="coatColor">
+            <select @bind="coatColor" @bind:after="Apply">
                 <option value="">Все</option>
                 <option value="black">Чёрный</option>
                 <option value="white">Белый</option>
@@ -42,8 +42,7 @@
                 <option value="other">Другой</option>
             </select>
         </label>
-        <button class="hope-btn hope-btn--solid" type="submit">Показать</button>
-    </form>
+    </div>
     @if (pets.Count == 0)
     {
         <p class="hope-empty">По этим фильтрам питомцев нет.</p>
@@ -84,12 +83,14 @@
 
     private async Task Apply()
     {
-        var query = new Dictionary<string, object?>();
-        if (!string.IsNullOrWhiteSpace(species)) query["species"] = species;
-        if (!string.IsNullOrWhiteSpace(sex)) query["sex"] = sex;
-        if (!string.IsNullOrWhiteSpace(coatColor)) query["coatColor"] = coatColor;
-        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(query), replace: true);
+        var query = new Dictionary<string, object?>
+        {
+            ["species"] = string.IsNullOrWhiteSpace(species) ? null : species,
+            ["sex"] = string.IsNullOrWhiteSpace(sex) ? null : sex,
+            ["coatColor"] = string.IsNullOrWhiteSpace(coatColor) ? null : coatColor
+        };
         await LoadAsync();
+        Navigation.NavigateTo(Navigation.GetUriWithQueryParameters(query), replace: true);
     }
 
     private async Task LoadAsync()
