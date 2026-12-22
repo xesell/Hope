@@ -80,10 +80,10 @@ app.MapGet("/admin/logout", (HttpContext context) =>
 
 app.MapGet("/media/{id:guid}", async (
     Guid id,
-    bool thumb,
     IHttpClientFactory factory,
     Microsoft.Extensions.Options.IOptions<HopeApiOptions> options,
-    CancellationToken cancellationToken) =>
+    CancellationToken cancellationToken,
+    bool thumb = false) =>
 {
     var photos = options.Value.PhotosBaseUrl.TrimEnd('/');
     var path = thumb ? $"/api/v1/photos/{id}/thumb" : $"/api/v1/photos/{id}/file";
