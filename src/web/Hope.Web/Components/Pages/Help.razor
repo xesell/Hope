@@ -1,11 +1,42 @@
 @page "/help"
 @inject HopeCatalogClient Catalog
+@inject HopeAssets Assets
 
 <PageTitle>Помочь приюту — hope.kz</PageTitle>
 
 <PageIntro Title="Помочь приюту" Lead="@(help ?? "Приюту нужны корм, лекарства и тёплые вещи. Актуальные реквизиты появятся здесь, когда сотрудник их сохранит.")" />
 
+<section class="hope-page hope-help-needs">
+    <SectionHeading Title="Всегда нуждается в"
+                    ShowHeart="true"
+                    HeartIconUrl="@Assets.HeartUrl" />
+    <ul class="hope-help-needs__list">
+        @foreach (var item in AlwaysNeeded)
+        {
+            <li>@item</li>
+        }
+    </ul>
+</section>
+
 @code {
+    private static readonly string[] AlwaysNeeded =
+    [
+        "Сухой и влажный корм для собак и кошек",
+        "Корм для щенков и котят",
+        "Крупы: гречка, рис, овсянка",
+        "Подстилки, пледы, одеяла и полотенца",
+        "Впитывающие пелёнки",
+        "Наполнитель для кошачьего туалета",
+        "Миски и поилки",
+        "Поводки, ошейники и шлейки",
+        "Переноски",
+        "Игрушки для собак и кошек",
+        "Средства от блох, клещей и глистов",
+        "Лекарства и перевязочные материалы",
+        "Моющие и дезинфицирующие средства",
+        "Мешки для мусора, перчатки и бумажные полотенца"
+    ];
+
     private string? help;
 
     protected override async Task OnInitializedAsync()

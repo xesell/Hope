@@ -492,6 +492,27 @@ a { color: inherit; text-decoration: none; }
     margin: 4px 0 0;
 }
 
+.hope-help-needs {
+    padding-top: 0;
+}
+
+.hope-help-needs__list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hope-help-needs__list li {
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: var(--hope-card);
+    box-shadow: 0 8px 24px rgba(28, 27, 22, 0.06);
+    line-height: 1.45;
+}
+
 .hope-empty {
     color: var(--hope-muted);
 }
@@ -980,6 +1001,7 @@ a { color: inherit; text-decoration: none; }
     .hope-hero__actions { flex-direction: column; align-items: stretch; }
     .hope-hero__actions .hope-btn { width: 100%; }
     .hope-pet-grid { grid-template-columns: 1fr; }
+    .hope-help-needs__list { grid-template-columns: 1fr; }
     .hope-section-head { align-items: flex-start; flex-direction: column; }
     .hope-filters { grid-template-columns: 1fr; }
     .hope-admin-form .hope-btn,
