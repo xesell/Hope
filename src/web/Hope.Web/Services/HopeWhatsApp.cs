@@ -10,6 +10,8 @@ public sealed class HopeWhatsApp(IConfiguration configuration, NavigationManager
 
     public bool IsConfigured => Digits.Length > 0;
 
+    public string? ChatUrl => IsConfigured ? $"https://wa.me/{Digits}" : null;
+
     public string? UrlFor(string petName, string petPath)
     {
         if (!IsConfigured)

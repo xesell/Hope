@@ -1,13 +1,59 @@
 @page "/contacts"
 @inject HopeCatalogClient Catalog
+@inject HopeWhatsApp WhatsApp
 
 <PageTitle>Контакты — hope.kz</PageTitle>
 
 <PageIntro Title="Контакты" Lead="Связаться с приютом можно по телефону, почте или адресу ниже.">
-    <p>87072873199 Александра</p>
-    <p>@(shelter?.Email)</p>
-    <p>@(shelter?.Address)</p>
-    <p>Instagram <a href="https://instagram.com/hope_kst" target="_blank" rel="noopener noreferrer">hope_kst</a></p>
+    <div class="hope-contacts">
+        <a class="hope-contacts__item" href="tel:+77072873199">
+            <span class="hope-contacts__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <path d="M7.2 3.8h2.3l1.2 3.1-1.5 1.1a12.4 12.4 0 0 0 6.8 6.8l1.1-1.5 3.1 1.2v2.3c0 .8-.6 1.5-1.4 1.6-7.3.8-13.4-5.3-12.6-12.6.1-.8.8-1.4 1.6-1.4z" />
+                </svg>
+            </span>
+            <span>
+                <strong>87072873199</strong>
+                <small>Александра</small>
+            </span>
+        </a>
+        <a class="hope-contacts__item" href="https://instagram.com/hope_kst" target="_blank" rel="noopener noreferrer">
+            <span class="hope-contacts__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <rect x="4" y="4" width="16" height="16" rx="5" />
+                    <circle cx="12" cy="12" r="3.4" />
+                    <circle cx="16.6" cy="7.4" r="0.8" fill="currentColor" stroke="none" />
+                </svg>
+            </span>
+            <span>
+                <strong>hope_kst</strong>
+                <small>Instagram</small>
+            </span>
+        </a>
+        @if (WhatsApp.ChatUrl is { } whatsAppUrl)
+        {
+            <a class="hope-contacts__item" href="@whatsAppUrl" target="_blank" rel="noopener noreferrer">
+                <span class="hope-contacts__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M5.2 18.8 6 15.6A7.4 7.4 0 1 1 8.4 18z" />
+                        <path d="M9.2 9.4c.2 1.8 1.6 3.4 3.4 4.1l.8-.8 1.7.6v1.3c-2.6.4-5.6-1.8-6.4-4.4h1.3z" />
+                    </svg>
+                </span>
+                <span>
+                    <strong>WhatsApp</strong>
+                    <small>87072873199</small>
+                </span>
+            </a>
+        }
+        @if (!string.IsNullOrWhiteSpace(shelter?.Email))
+        {
+            <p>@shelter.Email</p>
+        }
+        @if (!string.IsNullOrWhiteSpace(shelter?.Address))
+        {
+            <p>@shelter.Address</p>
+        }
+    </div>
 </PageIntro>
 
 @code {
