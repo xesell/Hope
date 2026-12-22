@@ -597,7 +597,8 @@ a { color: inherit; text-decoration: none; }
 .hope-admin-form--wide .hope-admin-photos,
 .hope-admin-form--wide .hope-admin-error,
 .hope-admin-form--wide .hope-admin-hint,
-.hope-admin-form--wide button {
+.hope-admin-form--wide > button,
+.hope-admin-form--wide .hope-admin-card__actions {
     grid-column: 1 / -1;
 }
 
@@ -665,6 +666,13 @@ a { color: inherit; text-decoration: none; }
 .hope-admin-photos {
     display: flex;
     flex-wrap: wrap;
+    gap: 12px;
+    grid-column: 1 / -1;
+}
+
+.hope-admin-photos__card {
+    display: grid;
+    justify-items: center;
     gap: 8px;
 }
 

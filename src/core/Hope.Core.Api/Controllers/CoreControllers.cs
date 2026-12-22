@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Hope.Core.Api.Controllers;
 
 [ApiController]
+[AllowAnonymous]
 [Route("api/v1/pets")]
 public sealed class PetsController(PetService pets) : ControllerBase
 {
@@ -136,6 +137,7 @@ public sealed class PetsController(PetService pets) : ControllerBase
 }
 
 [ApiController]
+[AllowAnonymous]
 [Route("api/v1/shelter")]
 public sealed class ShelterController(ShelterService shelter) : ControllerBase
 {

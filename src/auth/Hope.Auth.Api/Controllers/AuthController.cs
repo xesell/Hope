@@ -1,5 +1,6 @@
 using Hope.Auth.Api.Data;
 using Hope.Shared.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -28,6 +29,7 @@ public sealed class AuthController(AuthDbContext db, IConfiguration configuratio
 {
     private readonly PasswordHasher<AdminAccount> _hasher = new();
 
+    [AllowAnonymous]
     [HttpPost("login")]
     public async Task<IActionResult> Login(LoginRequest request, CancellationToken cancellationToken)
     {

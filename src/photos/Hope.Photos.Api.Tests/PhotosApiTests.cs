@@ -44,6 +44,17 @@ public sealed class PhotosApiTests
         Assert.Equal(HttpStatusCode.OK, link.StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+
+        using var second = new MultipartFormDataContent();
+        var again = new ByteArrayContent(Png);
+        again.Headers.ContentType = new MediaTypeHeaderValue("image/png");
+        second.Add(again, "file", "pet.png");
+        var uploaded = await admin.PostAsync("/api/v1/photos", second);
+        var uploadedBody = await uploaded.Content.ReadFromJsonAsync<PhotoBody>();
+        var unauthDelete = await anonymous.DeleteAsync($"/api/v1/photos/{uploadedBody!.PhotoId}");
+        var stillThere = await anonymous.GetAsync($"/api/v1/photos/{uploadedBody.PhotoId}/file");
+        Assert.Equal(HttpStatusCode.Unauthorized, unauthDelete.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, stillThere.StatusCode);
     }
 
     private static string Token(string role)

@@ -18,7 +18,7 @@ public sealed class AuthApiTests
         var ok = await client.PostAsJsonAsync("/api/v1/auth/login", new { login = "admin", password = "change-me-local-admin" });
         var body = await ok.Content.ReadFromJsonAsync<LoginBody>();
 
-        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        Assert.True(missing.StatusCode is HttpStatusCode.NotFound or HttpStatusCode.Unauthorized);
         Assert.Equal(HttpStatusCode.Unauthorized, bad.StatusCode);
         Assert.Equal(HttpStatusCode.OK, ok.StatusCode);
         Assert.False(string.IsNullOrWhiteSpace(body?.AccessToken));

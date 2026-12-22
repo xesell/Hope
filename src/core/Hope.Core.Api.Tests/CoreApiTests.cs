@@ -223,6 +223,44 @@ public sealed class CoreApiTests
         Assert.Equal(HttpStatusCode.Forbidden, forbidden.StatusCode);
     }
 
+    [Fact]
+    public async Task Unauthenticated_edit_requests_are_rejected_and_admin_can_replace_photos()
+    {
+        await using var app = NewApp();
+        var admin = AdminClient(app);
+        var created = await CreatePet(admin, "Буся", "cat", "female", 10, "small", "lookingForHome");
+        var anonymous = app.CreateClient();
+        var photoId = Guid.NewGuid();
+
+        var putPet = await anonymous.PutAsJsonAsync($"/api/v1/admin/pets/{created.Id}", new { name = "Буся" });
+        var putPhotos = await anonymous.PutAsJsonAsync($"/api/v1/admin/pets/{created.Id}/photos", new[] { new { photoId, sortOrder = 0, isCover = true } });
+        var archive = await anonymous.PostAsync($"/api/v1/admin/pets/{created.Id}/archive", null);
+        var restore = await anonymous.PostAsync($"/api/v1/admin/pets/{created.Id}/restore", null);
+        var delete = await anonymous.DeleteAsync($"/api/v1/admin/pets/{created.Id}");
+        var adminList = await anonymous.GetAsync("/api/v1/admin/pets");
+        var publicCard = await anonymous.GetAsync($"/api/v1/pets/{created.Id}");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, putPet.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, putPhotos.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, archive.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, restore.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, delete.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, adminList.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, publicCard.StatusCode);
+
+        var saved = await admin.PutAsJsonAsync(
+            $"/api/v1/admin/pets/{created.Id}/photos",
+            new[] { new { photoId, sortOrder = 0, isCover = true } });
+        var card = await saved.Content.ReadFromJsonAsync<PetCardResponse>(Json);
+        Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
+        Assert.Equal(photoId, card!.Photos[0].PhotoId);
+
+        var cleared = await admin.PutAsJsonAsync($"/api/v1/admin/pets/{created.Id}/photos", Array.Empty<object>());
+        var clearedCard = await cleared.Content.ReadFromJsonAsync<PetCardResponse>(Json);
+        Assert.Equal(HttpStatusCode.OK, cleared.StatusCode);
+        Assert.Empty(clearedCard!.Photos);
+    }
+
     private static async Task<PetCardResponse> CreatePet(
         HttpClient client,
         string name,

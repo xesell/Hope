@@ -149,9 +149,12 @@
                 <div class="hope-admin-photos">
                     @foreach (var photoId in form.PhotoIds)
                     {
-                        <button type="button" class="hope-admin-photos__item" @onclick="() => OpenPhoto(photoId)" aria-label="Открыть фото">
-                            <img src="@($"/media/{photoId}?thumb=true")" alt="" />
-                        </button>
+                        <div class="hope-admin-photos__card">
+                            <button type="button" class="hope-admin-photos__item" @onclick="() => OpenPhoto(photoId)" aria-label="Открыть фото">
+                                <img src="@($"/media/{photoId}?thumb=true")" alt="" />
+                            </button>
+                            <HopeIconAction Label="Удалить фото" Kind="delete" OnClick="() => DeletePhoto(photoId)" />
+                        </div>
                     }
                 </div>
             }
@@ -260,9 +263,41 @@
             uploaded++;
         }
 
+        if (form.Id is { } petId && !await Admin.SetPhotosAsync(petId, form.PhotoIds))
+        {
+            error = "Фото загружены, но не удалось сохранить их в анкете.";
+            return;
+        }
+
         notice = uploaded == 1
-            ? "Фото добавлено. Сохраните анкету."
-            : $"Добавлено фотографий: {uploaded}. Сохраните анкету.";
+            ? "Фото добавлено."
+            : $"Добавлено фотографий: {uploaded}.";
+    }
+
+    private async Task DeletePhoto(Guid photoId)
+    {
+        error = null;
+        notice = null;
+        if (previewPhotoId == photoId)
+        {
+            previewPhotoId = null;
+        }
+
+        form.PhotoIds.Remove(photoId);
+        if (form.Id is { } petId && !await Admin.SetPhotosAsync(petId, form.PhotoIds))
+        {
+            form.PhotoIds.Add(photoId);
+            error = "Не удалось удалить фото из анкеты.";
+            return;
+        }
+
+        if (!await Admin.DeletePhotoAsync(photoId))
+        {
+            error = "Фото убрано из анкеты, но файл не удалось удалить.";
+            return;
+        }
+
+        notice = "Фото удалено.";
     }
 
     private async Task Save()
@@ -282,9 +317,11 @@
             return;
         }
 
-        if (form.PhotoIds.Count > 0)
+        if (!await Admin.SetPhotosAsync(id.Value, form.PhotoIds))
         {
-            await Admin.SetPhotosAsync(id.Value, form.PhotoIds);
+            error = "Анкета сохранена, но фотографии не удалось обновить.";
+            form.Id = id;
+            return;
         }
 
         Navigation.NavigateTo($"/admin/pets/{id}");

@@ -199,6 +199,7 @@ public sealed class CoreDbContext(DbContextOptions<CoreDbContext> options) : DbC
         modelBuilder.Entity<PetPhotoRef>(entity =>
         {
             entity.ToTable("pet_photo_refs");
+            entity.Property(x => x.Id).ValueGeneratedOnAdd();
             entity.HasIndex(x => new { x.PetId, x.PhotoId }).IsUnique();
         });
 

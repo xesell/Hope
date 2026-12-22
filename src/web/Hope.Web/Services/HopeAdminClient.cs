@@ -84,6 +84,13 @@ public sealed class HopeAdminClient(HttpClient http, IOptions<HopeApiOptions> op
         return body?.PhotoId;
     }
 
+    public async Task<bool> DeletePhotoAsync(Guid photoId, CancellationToken cancellationToken = default)
+    {
+        using var request = Authorized(HttpMethod.Delete, $"{Photos}/api/v1/photos/{photoId}");
+        using var response = await http.SendAsync(request, cancellationToken);
+        return response.IsSuccessStatusCode || response.StatusCode == System.Net.HttpStatusCode.NotFound;
+    }
+
     public async Task<bool> SetPhotosAsync(Guid petId, IReadOnlyList<Guid> photoIds, CancellationToken cancellationToken = default)
     {
         var payload = photoIds.Select((photoId, index) => new { photoId, sortOrder = index, isCover = index == 0 }).ToList();

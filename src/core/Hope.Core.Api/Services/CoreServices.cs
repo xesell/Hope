@@ -179,6 +179,10 @@ public sealed class PetService(CoreDbContext db)
             db.PetPhotos.RemoveRange(pet.Photos);
             pet.Photos.Clear();
             PetMapper.ReplacePhotos(pet, bound.Photos);
+            foreach (var photo in pet.Photos)
+            {
+                db.Entry(photo).State = EntityState.Added;
+            }
         }
 
         pet.IsArchived = archived;
@@ -239,6 +243,10 @@ public sealed class PetService(CoreDbContext db)
         db.PetPhotos.RemoveRange(pet.Photos);
         pet.Photos.Clear();
         PetMapper.ReplacePhotos(pet, normalized ?? []);
+        foreach (var photo in pet.Photos)
+        {
+            db.Entry(photo).State = EntityState.Added;
+        }
 
         pet.UpdatedAt = DateTimeOffset.UtcNow;
         await db.SaveChangesAsync(cancellationToken);
@@ -650,7 +658,6 @@ file static class PetMapper
 
         normalized = ordered.Select((photo, index) => new PetPhotoRef
         {
-            Id = Guid.NewGuid(),
             PhotoId = photo.PhotoId,
             SortOrder = photo.SortOrder,
             IsCover = index == coverIndex

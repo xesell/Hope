@@ -57,7 +57,7 @@ if (app.Environment.IsDevelopment())
 app.UseHopeRequestLogging();
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "photos" }));
+app.MapGet("/health", () => Results.Ok(new { status = "ok", service = "photos" })).AllowAnonymous();
 app.MapControllers();
 app.Run();
 

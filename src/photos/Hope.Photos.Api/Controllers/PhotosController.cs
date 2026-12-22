@@ -31,6 +31,7 @@ public sealed class PhotoLinkResponse
 [Route("api/v1/photos")]
 public sealed class PhotosController(PhotoDbContext db, IPhotoObjectStore store) : ControllerBase
 {
+    [AllowAnonymous]
     [HttpGet("{id:guid}")]
     public async Task<IActionResult> Get(Guid id, CancellationToken cancellationToken)
     {
@@ -54,10 +55,12 @@ public sealed class PhotosController(PhotoDbContext db, IPhotoObjectStore store)
         });
     }
 
+    [AllowAnonymous]
     [HttpGet("{id:guid}/file")]
     public Task<IActionResult> File(Guid id, CancellationToken cancellationToken) =>
         ServeAsync(id, thumb: false, cancellationToken);
 
+    [AllowAnonymous]
     [HttpGet("{id:guid}/thumb")]
     public Task<IActionResult> Thumb(Guid id, CancellationToken cancellationToken) =>
         ServeAsync(id, thumb: true, cancellationToken);
